@@ -70,6 +70,36 @@ form h3 {
   font-size: 16px;
 }
 
+.add-team-form,
+.add-season-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #292d32;
+}
+
+.add-team-form h3,
+.add-season-form h3 {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.add-team-form .add-fields,
+.add-season-form .add-fields {
+  display: grid;
+  flex: 1;
+  gap: 13px;
+}
+
+.add-team-form .add-fields {
+  grid-template-columns: 0.7fr 0.9fr 1.4fr;
+}
+
+.add-season-form .add-fields {
+  grid-template-columns: 0.55fr 1.45fr;
+}
+
 .field-row {
   display: grid;
   grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
@@ -119,6 +149,63 @@ form h3 {
   gap: 9px;
 }
 
+.record-list .edit-form {
+  display: flex;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  align-items: end;
+}
+
+.record-list .edit-form .field-row,
+.record-list .edit-form > .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-list .edit-form .row-actions {
+  flex: 0 0 auto;
+}
+
+.row-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.delete-button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #343940;
+  border-radius: 9px;
+  background: #0d0f12;
+  color: #8995a1;
+  cursor: pointer;
+}
+
+.delete-button:hover:not(:disabled) {
+  border-color: #943f3f;
+  background: #5c2929;
+  color: #ffaaaa;
+}
+
+.delete-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
 .primary-button,
 .secondary-button {
   min-height: 38px;
@@ -158,7 +245,7 @@ button:disabled {
 
 .record-list {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
@@ -174,7 +261,11 @@ button:disabled {
   border-bottom: 1px solid #22262a;
 }
 
-.record-list li > div {
+.record-list li:last-child {
+  border-bottom: 0;
+}
+
+.record-list li > div:first-child {
   display: grid;
   gap: 4px;
 }
@@ -190,6 +281,8 @@ button:disabled {
 }
 
 .record-list .empty-list {
+  min-height: 56px;
+  justify-content: flex-start;
   color: #929ca7;
   font-size: 14px;
 }
@@ -213,8 +306,19 @@ button:disabled {
   color: #75d59b;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   .management-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-team-form,
+  .add-season-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-team-form .add-fields,
+  .add-season-form .add-fields {
     grid-template-columns: 1fr;
   }
 }
@@ -226,5 +330,22 @@ button:disabled {
 
   .field-row {
     grid-template-columns: 1fr;
+  }
+
+  .record-list li {
+    align-items: flex-start;
+  }
+
+  .record-list li:has(.edit-form) {
+    display: block;
+  }
+
+  .record-list .edit-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .row-actions {
+    justify-content: flex-end;
   }
 }

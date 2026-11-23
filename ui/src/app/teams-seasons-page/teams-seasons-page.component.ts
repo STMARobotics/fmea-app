@@ -1,8 +1,11 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { Season, SeasonService } from '../services/season.service';
 import { Team, TeamService } from '../services/team.service';
+import { DeleteSeasonDialogComponent } from './delete-season-dialog.component';
+import { DeleteTeamDialogComponent } from './delete-team-dialog.component';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -14,6 +17,7 @@ export class TeamsSeasonsPageComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly teamService = inject(TeamService);
   private readonly seasonService = inject(SeasonService);
+  private readonly dialog = inject(MatDialog);
 
   readonly teams = signal<Team[]>([]);
   readonly seasons = signal<Season[]>([]);
@@ -21,6 +25,8 @@ export class TeamsSeasonsPageComponent implements OnInit {
   readonly editingSeasonId = signal<string | null>(null);
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly confirmingDelete = signal(false);
+  readonly deleting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
@@ -118,6 +124,38 @@ export class TeamsSeasonsPageComponent implements OnInit {
     }
   }
 
+  async deleteTeam(team: Team): Promise<void> {
+    if (this.saving() || this.confirmingDelete() || this.deleting()) {
+      return;
+    }
+    this.confirmingDelete.set(true);
+    this.clearMessages();
+    try {
+      const confirmed = await firstValueFrom(this.dialog.open(DeleteTeamDialogComponent, {
+        data: { teamLabel: `${team.program.toUpperCase()} ${team.num} - ${team.name}` },
+        panelClass: 'fmea-confirmation-dialog',
+        backdropClass: 'fmea-confirmation-backdrop',
+        width: '440px',
+        maxWidth: 'calc(100vw - 32px)',
+      }).afterClosed());
+      if (!confirmed) {
+        return;
+      }
+      this.deleting.set(true);
+      await firstValueFrom(this.teamService.deleteTeam(team.id));
+      this.teams.update(teams => teams.filter(existing => existing.id !== team.id));
+      if (this.editingTeamId() === team.id) {
+        this.cancelTeamEdit();
+      }
+      this.successMessage.set('Team deleted.');
+    } catch (error) {
+      this.errorMessage.set(this.errorText(error, 'Unable to delete team.'));
+    } finally {
+      this.confirmingDelete.set(false);
+      this.deleting.set(false);
+    }
+  }
+
   editSeason(season: Season): void {
     this.errorMessage.set(null);
     this.successMessage.set(null);
@@ -163,6 +201,38 @@ export class TeamsSeasonsPageComponent implements OnInit {
       this.errorMessage.set(this.errorText(error, 'Unable to save season.'));
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  async deleteSeason(season: Season): Promise<void> {
+    if (this.saving() || this.confirmingDelete() || this.deleting()) {
+      return;
+    }
+    this.confirmingDelete.set(true);
+    this.clearMessages();
+    try {
+      const confirmed = await firstValueFrom(this.dialog.open(DeleteSeasonDialogComponent, {
+        data: { seasonName: season.name },
+        panelClass: 'fmea-confirmation-dialog',
+        backdropClass: 'fmea-confirmation-backdrop',
+        width: '440px',
+        maxWidth: 'calc(100vw - 32px)',
+      }).afterClosed());
+      if (!confirmed) {
+        return;
+      }
+      this.deleting.set(true);
+      await firstValueFrom(this.seasonService.deleteSeason(season.id));
+      this.seasons.update(seasons => seasons.filter(existing => existing.id !== season.id));
+      if (this.editingSeasonId() === season.id) {
+        this.cancelSeasonEdit();
+      }
+      this.successMessage.set('Season deleted.');
+    } catch (error) {
+      this.errorMessage.set(this.errorText(error, 'Unable to delete season.'));
+    } finally {
+      this.confirmingDelete.set(false);
+      this.deleting.set(false);
     }
   }
 

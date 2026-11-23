@@ -22,9 +22,9 @@
             <h2 id="teams-heading">Teams</h2>
           </div>
         </div>
-        <form [formGroup]="teamForm" (ngSubmit)="saveTeam()">
-          <h3>{{ editingTeamId() ? 'Edit team' : 'Add a team' }}</h3>
-          <div class="field-row">
+        <form class="add-team-form" [formGroup]="teamForm" (ngSubmit)="saveTeam()">
+          <h3>Add a team</h3>
+          <div class="add-fields">
             <label class="field">
               <span>Program</span>
               <select formControlName="program">
@@ -39,31 +39,67 @@
                 <span class="field-error">Enter a positive whole number.</span>
               }
             </label>
+            <label class="field team-name-field">
+              <span>Team name</span>
+              <input formControlName="name" type="text" maxlength="120" placeholder="Binary Battalion" required>
+              @if (teamForm.controls.name.touched && teamForm.controls.name.invalid) {
+                <span class="field-error">Enter a team name.</span>
+              }
+            </label>
           </div>
-          <label class="field">
-            <span>Team name</span>
-            <input formControlName="name" type="text" maxlength="120" placeholder="Binary Battalion" required>
-            @if (teamForm.controls.name.touched && teamForm.controls.name.invalid) {
-              <span class="field-error">Enter a team name.</span>
-            }
-          </label>
           <div class="form-actions">
             <button class="primary-button" type="submit" [disabled]="saving()">
-              {{ saving() ? 'Saving…' : editingTeamId() ? 'Save team' : 'Add team' }}
+              {{ saving() ? 'Saving…' : 'Add team' }}
             </button>
-            @if (editingTeamId()) {
-              <button class="secondary-button" type="button" (click)="cancelTeamEdit()">Cancel</button>
-            }
           </div>
         </form>
         <ul class="record-list">
           @for (team of teams(); track team.id) {
             <li>
-              <div>
-                <strong>{{ team.program.toUpperCase() }} {{ team.num }}</strong>
-                <span>{{ team.name }}</span>
-              </div>
-              <button class="secondary-button" type="button" (click)="editTeam(team)">Edit</button>
+              @if (editingTeamId() === team.id) {
+                <form class="edit-form" [formGroup]="teamForm" (ngSubmit)="saveTeam()">
+                  <div class="field-row">
+                    <label class="field">
+                      <span>Program</span>
+                      <select formControlName="program">
+                        <option value="frc">FRC</option>
+                        <option value="ftc">FTC</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>Team number</span>
+                      <input formControlName="teamNumber" type="number" min="1" step="1" required>
+                    </label>
+                  </div>
+                  <label class="field">
+                    <span>Team name</span>
+                    <input formControlName="name" type="text" maxlength="120" required>
+                  </label>
+                  <div class="row-actions">
+                    <button class="primary-button" type="submit" [disabled]="saving()">Save</button>
+                    <button class="secondary-button" type="button" (click)="cancelTeamEdit()">Cancel</button>
+                  </div>
+                </form>
+              } @else {
+                <div>
+                  <strong>{{ team.program.toUpperCase() }} {{ team.num }}</strong>
+                  <span>{{ team.name }}</span>
+                </div>
+                <div class="row-actions">
+                  <button class="secondary-button" type="button" [disabled]="saving() || deleting()" (click)="editTeam(team)">Edit</button>
+                  <button
+                    class="delete-button"
+                    type="button"
+                    [attr.aria-label]="'Delete team: ' + team.program.toUpperCase() + ' ' + team.num"
+                    [disabled]="saving() || confirmingDelete() || deleting()"
+                    (click)="deleteTeam(team)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                    </svg>
+                  </button>
+                </div>
+              }
             </li>
           } @empty {
             <li class="empty-list">No teams have been added yet.</li>
@@ -78,39 +114,71 @@
             <h2 id="seasons-heading">Seasons</h2>
           </div>
         </div>
-        <form [formGroup]="seasonForm" (ngSubmit)="saveSeason()">
-          <h3>{{ editingSeasonId() ? 'Edit season' : 'Add a season' }}</h3>
-          <label class="field">
-            <span>Program</span>
-            <select formControlName="program">
-              <option value="frc">FRC</option>
-              <option value="ftc">FTC</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Season name</span>
-            <input formControlName="name" type="text" maxlength="120" placeholder="2027 BIOCORE" required>
-            @if (seasonForm.controls.name.touched && seasonForm.controls.name.invalid) {
-              <span class="field-error">Enter a season name.</span>
-            }
-          </label>
+        <form class="add-season-form" [formGroup]="seasonForm" (ngSubmit)="saveSeason()">
+          <h3>Add a season</h3>
+          <div class="add-fields">
+            <label class="field">
+              <span>Program</span>
+              <select formControlName="program">
+                <option value="frc">FRC</option>
+                <option value="ftc">FTC</option>
+              </select>
+            </label>
+            <label class="field season-name-field">
+              <span>Season name</span>
+              <input formControlName="name" type="text" maxlength="120" placeholder="2027 BIOCORE" required>
+              @if (seasonForm.controls.name.touched && seasonForm.controls.name.invalid) {
+                <span class="field-error">Enter a season name.</span>
+              }
+            </label>
+          </div>
           <div class="form-actions">
             <button class="primary-button" type="submit" [disabled]="saving()">
-              {{ saving() ? 'Saving…' : editingSeasonId() ? 'Save season' : 'Add season' }}
+              {{ saving() ? 'Saving…' : 'Add season' }}
             </button>
-            @if (editingSeasonId()) {
-              <button class="secondary-button" type="button" (click)="cancelSeasonEdit()">Cancel</button>
-            }
           </div>
         </form>
         <ul class="record-list">
           @for (season of seasons(); track season.id) {
             <li>
-              <div>
-                <strong>{{ season.name }}</strong>
-                <span>{{ season.program.toUpperCase() }}</span>
-              </div>
-              <button class="secondary-button" type="button" (click)="editSeason(season)">Edit</button>
+              @if (editingSeasonId() === season.id) {
+                <form class="edit-form" [formGroup]="seasonForm" (ngSubmit)="saveSeason()">
+                  <label class="field">
+                    <span>Program</span>
+                    <select formControlName="program">
+                      <option value="frc">FRC</option>
+                      <option value="ftc">FTC</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Season name</span>
+                    <input formControlName="name" type="text" maxlength="120" required>
+                  </label>
+                  <div class="row-actions">
+                    <button class="primary-button" type="submit" [disabled]="saving()">Save</button>
+                    <button class="secondary-button" type="button" (click)="cancelSeasonEdit()">Cancel</button>
+                  </div>
+                </form>
+              } @else {
+                <div>
+                  <strong>{{ season.name }}</strong>
+                  <span>{{ season.program.toUpperCase() }}</span>
+                </div>
+                <div class="row-actions">
+                  <button class="secondary-button" type="button" [disabled]="saving() || deleting()" (click)="editSeason(season)">Edit</button>
+                  <button
+                    class="delete-button"
+                    type="button"
+                    [attr.aria-label]="'Delete season: ' + season.name"
+                    [disabled]="saving() || confirmingDelete() || deleting()"
+                    (click)="deleteSeason(season)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                    </svg>
+                  </button>
+                </div>
+              }
             </li>
           } @empty {
             <li class="empty-list">No seasons have been added yet.</li>

@@ -57,4 +57,15 @@ describe('TeamService', () => {
     request.flush({ id: 'team/id', teamNumber: 123, name: 'New name', program: 'ftc' });
     await expect(result).resolves.toMatchObject({ id: 'team/id', name: 'New name' });
   });
+
+  it('deletes a team through its encoded API URL', async () => {
+    const changed = vi.fn();
+    service.teamsChanged$.subscribe(changed);
+    const result = firstValueFrom(service.deleteTeam('team/id'));
+    const request = http.expectOne('/api/teams/team%2Fid');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+    await expect(result).resolves.toBeUndefined();
+    expect(changed).toHaveBeenCalledOnce();
+  });
 });

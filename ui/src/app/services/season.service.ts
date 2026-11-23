@@ -47,6 +47,7 @@ export class SeasonService {
     return this.http.delete<void>(`/api/seasons/${encodeURIComponent(seasonId)}`).pipe(
       map(() => undefined),
       withApiError('Unable to delete season'),
+      tap(() => this.seasonsChanged$.next()),
     );
   }
 

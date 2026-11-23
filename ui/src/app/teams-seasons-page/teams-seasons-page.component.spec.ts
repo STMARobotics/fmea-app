@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { SeasonService } from '../services/season.service';
 import { TeamService } from '../services/team.service';
@@ -9,6 +10,9 @@ describe('TeamsSeasonsPageComponent', () => {
   let component: TeamsSeasonsPageComponent;
   let createTeam: ReturnType<typeof vi.fn>;
   let updateSeason: ReturnType<typeof vi.fn>;
+  let deleteTeam: ReturnType<typeof vi.fn>;
+  let deleteSeason: ReturnType<typeof vi.fn>;
+  let dialogOpen: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     createTeam = vi.fn(() => of({
@@ -22,17 +26,21 @@ describe('TeamsSeasonsPageComponent', () => {
       program: 'frc' as const,
       name: 'New season name',
     }));
+    deleteTeam = vi.fn(() => of(undefined));
+    deleteSeason = vi.fn(() => of(undefined));
+    dialogOpen = vi.fn(() => ({ afterClosed: () => of(true) }));
     await TestBed.configureTestingModule({
       imports: [TeamsSeasonsPageComponent],
       providers: [
         {
           provide: TeamService,
-          useValue: { getAllTeams: () => of([]), createTeam, updateTeam: vi.fn() },
+          useValue: { getAllTeams: () => of([]), createTeam, updateTeam: vi.fn(), deleteTeam },
         },
         {
           provide: SeasonService,
-          useValue: { getAllSeasons: () => of([]), createSeason: vi.fn(), updateSeason },
+          useValue: { getAllSeasons: () => of([]), createSeason: vi.fn(), updateSeason, deleteSeason },
         },
+        { provide: MatDialog, useValue: { open: dialogOpen } },
       ],
     }).compileComponents();
 
@@ -74,5 +82,25 @@ describe('TeamsSeasonsPageComponent', () => {
       program: 'frc',
       name: 'New season name',
     }]);
+  });
+
+  it('asks for confirmation before deleting a team', async () => {
+    component.teams.set([{ id: 'team-1', num: 7028, name: 'Robotics', program: 'frc' }]);
+    await component.deleteTeam(component.teams()[0]);
+
+    expect(dialogOpen).toHaveBeenCalled();
+    expect(deleteTeam).toHaveBeenCalledWith('team-1');
+    expect(component.teams()).toEqual([]);
+    expect(component.successMessage()).toBe('Team deleted.');
+  });
+
+  it('asks for confirmation before deleting a season', async () => {
+    component.seasons.set([{ id: 'season-1', program: 'frc', name: 'Reefscape' }]);
+    await component.deleteSeason(component.seasons()[0]);
+
+    expect(dialogOpen).toHaveBeenCalled();
+    expect(deleteSeason).toHaveBeenCalledWith('season-1');
+    expect(component.seasons()).toEqual([]);
+    expect(component.successMessage()).toBe('Season deleted.');
   });
 });

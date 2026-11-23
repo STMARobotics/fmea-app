@@ -53,6 +53,14 @@ export class TeamService {
     );
   }
 
+  deleteTeam(teamId: string): Observable<void> {
+    return this.http.delete<void>(`/api/teams/${encodeURIComponent(teamId)}`).pipe(
+      map(() => undefined),
+      withApiError('Unable to delete team'),
+      tap(() => this.teamsChanged$.next()),
+    );
+  }
+
   private toTeam(team: ApiTeam): Team {
     return {
       id: team.id,

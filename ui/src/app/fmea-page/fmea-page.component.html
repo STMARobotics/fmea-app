@@ -14,7 +14,7 @@
                     (selectionChange)="onActionItemFilterSelected($event.value)"
                   >
                     <mat-option value="all">All items</mat-option>
-                    <mat-option value="moderate-critical-no-active">Moderate/critical without active action item</mat-option>
+                    <mat-option value="moderate-critical-no-active">Needs action item</mat-option>
                     <mat-option value="not_started">Not started action items</mat-option>
                     <mat-option value="in_progress">In-progress action items</mat-option>
                     <mat-option value="assembly_note">Assembly notes</mat-option>
@@ -36,7 +36,7 @@
                 <mat-form-field appearance="outline">
                   <mat-label>Sort by</mat-label>
                   <mat-select [value]="selectedSort" (selectionChange)="onSortSelected($event.value)">
-                    <mat-option value="rpn">RPN (high to low)</mat-option>
+                    <mat-option value="rpn">RPN priority</mat-option>
                     <mat-option value="subsystem">Subsystem</mat-option>
                     <mat-option value="last-updated-asc">Last updated (oldest to newest)</mat-option>
                     <mat-option value="last-updated-desc">Last updated (newest to oldest)</mat-option>

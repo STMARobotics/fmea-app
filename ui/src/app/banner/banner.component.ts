@@ -8,6 +8,7 @@ import { TeamService } from "../services/team.service";
 import { BehaviorSubject, catchError, combineLatest, map, Observable, of, shareReplay, startWith, switchMap } from "rxjs";
 import { SeasonService } from "../services/season.service";
 import { FmeaEntry, FmeaService } from "../services/fmea.service";
+import { riskLevelForRatings } from "../services/fmea-risk";
 import { FmeaSelectionService } from "../services/fmea-selection.service";
 import { AuthControlComponent } from "../auth/auth-control.component";
 
@@ -115,13 +116,14 @@ export class BannerComponent {
       return null;
     }
 
+    const unacceptableCount = entries.filter(entry => riskLevelForRatings(entry.sev, entry.occ, entry.det) === 'unacceptable').length;
     const criticalCount = entries.filter(entry => this.rpnFor(entry) > 300).length;
     const moderateCount = entries.filter(entry => {
       const rpn = this.rpnFor(entry);
       return rpn > 100 && rpn <= 300;
     }).length;
 
-    if (criticalCount > 0 || moderateCount >= 3 || moderateCount / entries.length >= 0.25) {
+    if (unacceptableCount > 0 || criticalCount > 0 || moderateCount >= 3 || moderateCount / entries.length >= 0.25) {
       return { level: 'not-event-ready', label: 'Not event ready' };
     }
     if (moderateCount > 0) {

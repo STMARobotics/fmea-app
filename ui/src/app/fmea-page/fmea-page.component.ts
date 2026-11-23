@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { combineLatest, map, Observable, of, shareReplay, switchMap } from 'rxjs';
 import { FmeaEntryCardComponent } from '../fmea-entry-card/fmea-entry-card.component';
 import { FmeaEntry, FmeaService } from '../services/fmea.service';
+import { compareFmeaEntriesByRiskPriority, riskLevelForRatings } from '../services/fmea-risk';
 import { ActionItemFilter, FmeaEntrySort, FmeaListStateService } from '../services/fmea-list-state.service';
 import { FmeaSelectionService } from '../services/fmea-selection.service';
 import { SubsystemService } from '../services/subsystem.service';
@@ -102,7 +103,7 @@ export class FmeaPageComponent {
           return this.lastUpdatedTimeFor(right) - this.lastUpdatedTimeFor(left);
         }
 
-        return this.rpnFor(right) - this.rpnFor(left);
+        return compareFmeaEntriesByRiskPriority(left, right);
       }),
     ),
     shareReplay({ bufferSize: 1, refCount: true }),
@@ -130,10 +131,6 @@ export class FmeaPageComponent {
     this.actionItemFilter = this.listState.actionItemFilter;
   }
 
-  private rpnFor(entry: FmeaEntry): number {
-    return entry.sev * entry.occ * entry.det;
-  }
-
   private lastUpdatedTimeFor(entry: FmeaEntry): number {
     return Date.parse(entry.lastUpdatedAt.toString());
   }
@@ -141,7 +138,7 @@ export class FmeaPageComponent {
   private matchesActionItemFilter(entry: FmeaEntry, filter: ActionItemFilter): boolean {
     switch (filter) {
       case 'moderate-critical-no-active':
-        return this.rpnFor(entry) > 100 &&
+        return riskLevelForRatings(entry.sev, entry.occ, entry.det) !== 'low' &&
           !entry.actionItems.some(actionItem => actionItem.status !== 'complete');
       case 'not_started':
       case 'in_progress':

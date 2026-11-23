@@ -192,7 +192,15 @@ describe('FmeaPageComponent', () => {
       occ: 2,
       det: 2,
     };
-    getEntries.mockReturnValue(of([entry, intakeEntry, lowerDriveEntry]));
+    const unacceptableDriveEntry = {
+      ...entry,
+      id: 'entry-drive-unacceptable',
+      failureMode: 'Unacceptable drive failure',
+      sev: 9,
+      occ: 1,
+      det: 1,
+    };
+    getEntries.mockReturnValue(of([entry, intakeEntry, lowerDriveEntry, unacceptableDriveEntry]));
 
     selection.selectTeam('team-1');
     selection.selectSeason('season-1');
@@ -206,14 +214,24 @@ describe('FmeaPageComponent', () => {
     };
 
     expect(fixture.componentInstance.selectedSort).toBe('rpn');
-    expect(getFailureModes()).toEqual(['Intake failure', 'Motor failure', 'Lower drive failure']);
+    expect(getFailureModes()).toEqual([
+      'Unacceptable drive failure',
+      'Intake failure',
+      'Motor failure',
+      'Lower drive failure',
+    ]);
 
     fixture.componentInstance.onSortSelected('subsystem');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(getFailureModes()).toEqual(['Motor failure', 'Lower drive failure', 'Intake failure']);
+    expect(getFailureModes()).toEqual([
+      'Unacceptable drive failure',
+      'Motor failure',
+      'Lower drive failure',
+      'Intake failure',
+    ]);
   });
 
   it('sorts by last updated in ascending and descending order', async () => {
@@ -255,7 +273,7 @@ describe('FmeaPageComponent', () => {
     expect(getFailureModes()).toEqual(['Newest failure', 'Motor failure', 'Oldest failure']);
   });
 
-  it('filters moderate-critical entries without active actions and each action status independently of RPN', async () => {
+  it('filters moderate, critical, and unacceptable entries without active actions and each action status independently of RPN', async () => {
     const createActionItem = (id: string, status: 'not_started' | 'in_progress' | 'assembly_note' | 'complete') => ({
       id,
       description: `Action ${id}`,
@@ -270,6 +288,15 @@ describe('FmeaPageComponent', () => {
       sev: 6,
       occ: 5,
       det: 4,
+      actionItems: [],
+    };
+    const unacceptableWithoutAction = {
+      ...entry,
+      id: 'unacceptable-without-action',
+      failureMode: 'Unacceptable without active action',
+      sev: 9,
+      occ: 1,
+      det: 1,
       actionItems: [],
     };
     const criticalWithCompletedAction = {
@@ -312,22 +339,23 @@ describe('FmeaPageComponent', () => {
       ...entry,
       id: 'low-not-started',
       failureMode: 'Low not started',
-      sev: 10,
-      occ: 10,
-      det: 1,
+      sev: 5,
+      occ: 5,
+      det: 4,
       actionItems: [createActionItem('low-not-started', 'not_started')],
     };
     const lowWithInProgressAction = {
       ...entry,
       id: 'low-in-progress',
       failureMode: 'Low in progress',
-      sev: 10,
-      occ: 10,
-      det: 1,
+      sev: 5,
+      occ: 5,
+      det: 4,
       actionItems: [createActionItem('low-in-progress', 'in_progress')],
     };
     getEntries.mockReturnValue(of([
       moderateWithoutAction,
+      unacceptableWithoutAction,
       criticalWithCompletedAction,
       criticalWithNotStartedAction,
       moderateWithInProgressAction,
@@ -347,7 +375,7 @@ describe('FmeaPageComponent', () => {
       return Array.from(headings).map(heading => heading.textContent?.trim() ?? '');
     };
 
-    expect(fixture.nativeElement.querySelectorAll('fmea-entry-card').length).toBe(7);
+    expect(fixture.nativeElement.querySelectorAll('fmea-entry-card').length).toBe(8);
 
     fixture.componentInstance.onActionItemFilterSelected('moderate-critical-no-active');
     fixture.detectChanges();
@@ -355,6 +383,7 @@ describe('FmeaPageComponent', () => {
     fixture.detectChanges();
     expect(getFailureModes()).toEqual([
       'Critical with completed action',
+      'Unacceptable without active action',
       'Moderate without active action',
     ]);
 
@@ -386,6 +415,6 @@ describe('FmeaPageComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('fmea-entry-card').length).toBe(7);
+    expect(fixture.nativeElement.querySelectorAll('fmea-entry-card').length).toBe(8);
   });
 });

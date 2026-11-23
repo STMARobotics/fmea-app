@@ -12,6 +12,7 @@ import {
   EditableActionItem,
 } from '../services/action-item.service';
 import { FmeaEntry, FmeaService, PartialFmeaEntry } from '../services/fmea.service';
+import { riskLevelForRatings as getRiskLevelForRatings, type FmeaRiskLevel } from '../services/fmea-risk';
 import { NavigationHistoryService } from '../services/navigation-history.service';
 import { DeleteFmeaEntryDialogComponent } from './delete-fmea-entry-dialog.component';
 
@@ -87,22 +88,15 @@ export class FmeaEntryDetailComponent {
     return entry.sev * entry.occ * entry.det;
   }
 
-  riskLevelFor(entry: FmeaEntry): 'low' | 'moderate' | 'critical' {
+  riskLevelFor(entry: FmeaEntry): FmeaRiskLevel {
     return this.riskLevelForRatings(entry.sev, entry.occ, entry.det);
   }
 
-  riskLevelForRatings(sev: number, occ: number, det: number): 'low' | 'moderate' | 'critical' {
-    const rpn = sev * occ * det;
-    if (rpn <= 100) {
-      return 'low';
-    }
-    if (rpn <= 300) {
-      return 'moderate';
-    }
-    return 'critical';
+  riskLevelForRatings(sev: number, occ: number, det: number): FmeaRiskLevel {
+    return getRiskLevelForRatings(sev, occ, det);
   }
 
-  currentRiskLevelFor(entry: FmeaEntry): 'low' | 'moderate' | 'critical' {
+  currentRiskLevelFor(entry: FmeaEntry): FmeaRiskLevel {
     return this.editing
       ? this.riskLevelForRatings(this.form.controls.sev.value, this.form.controls.occ.value, this.form.controls.det.value)
       : this.riskLevelFor(entry);

@@ -35,6 +35,11 @@
   border-left: 3px solid #f06b6b;
 }
 
+.fmea-entry.risk-unacceptable {
+  border-left: 3px solid #ff4d4d;
+  background: linear-gradient(145deg, #421b1e, #281315);
+}
+
 .fmea-entry:hover {
   transform: translateY(-2px);
   box-shadow: 0 14px 32px rgb(0 0 0 / 28%);
@@ -50,6 +55,10 @@
 
 .fmea-entry.risk-critical:hover {
   border-color: #f06b6b;
+}
+
+.fmea-entry.risk-unacceptable:hover {
+  border-color: #ff4d4d;
 }
 
 mat-card-content {
@@ -203,7 +212,8 @@ h2 {
   background: rgb(231 173 73 / 12%);
 }
 
-.rpn.risk-critical {
+.rpn.risk-critical,
+.rpn.risk-unacceptable {
   border-color: rgb(240 107 107 / 48%);
   background: rgb(240 107 107 / 13%);
 }
@@ -222,7 +232,8 @@ h2 {
   color: #f0bd61;
 }
 
-.rpn.risk-critical strong {
+.rpn.risk-critical strong,
+.rpn.risk-unacceptable strong {
   color: #ff8585;
 }
 

@@ -4,6 +4,7 @@
     [class.risk-low]="riskLevel() === 'low'"
     [class.risk-moderate]="riskLevel() === 'moderate'"
     [class.risk-critical]="riskLevel() === 'critical'"
+    [class.risk-unacceptable]="riskLevel() === 'unacceptable'"
     appearance="outlined"
   >
     <mat-card-content>
@@ -56,6 +57,7 @@
           [class.risk-low]="riskLevel() === 'low'"
           [class.risk-moderate]="riskLevel() === 'moderate'"
           [class.risk-critical]="riskLevel() === 'critical'"
+          [class.risk-unacceptable]="riskLevel() === 'unacceptable'"
           [attr.aria-label]="'Risk priority number ' + rpn()"
         >
           <span>RPN</span>

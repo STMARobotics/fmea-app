@@ -259,12 +259,14 @@ describe('FmeaEntryDetailComponent', () => {
   });
 
   it.each([
-    [100, 'low'],
-    [101, 'moderate'],
-    [300, 'moderate'],
-    [301, 'critical'],
-  ])('classifies RPN %i as %s', (rpn, expectedRisk) => {
-    expect(fixture.componentInstance.riskLevelFor({ ...entry, sev: rpn, occ: 1, det: 1 })).toBe(expectedRisk);
+    [5, 5, 4, 'low'],
+    [6, 5, 4, 'moderate'],
+    [6, 10, 5, 'moderate'],
+    [8, 7, 6, 'critical'],
+    [9, 1, 1, 'unacceptable'],
+    [10, 1, 1, 'unacceptable'],
+  ])('classifies severity %i, occurrence %i, detection %i as %s', (sev, occ, det, expectedRisk) => {
+    expect(fixture.componentInstance.riskLevelFor({ ...entry, sev, occ, det })).toBe(expectedRisk);
   });
 
   it('keeps edits local until save and cancel restores the original values', () => {
@@ -304,6 +306,15 @@ describe('FmeaEntryDetailComponent', () => {
     expect(element.querySelector('.rpn strong')?.textContent).toBe('1');
     expect(element.querySelector('.rpn')?.classList).toContain('risk-low');
     expect(element.querySelector('.risk-label')?.textContent).toBe('low');
+
+    const severity = element.querySelector<HTMLInputElement>('[formControlName="sev"]')!;
+    severity.value = '9';
+    severity.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('.rpn strong')?.textContent).toBe('9');
+    expect(element.querySelector('.rpn')?.classList).toContain('risk-unacceptable');
+    expect(element.querySelector('.risk-label')?.textContent).toBe('unacceptable');
     expect(fmeaServiceMock.updateFmeaEntry).not.toHaveBeenCalled();
   });
 

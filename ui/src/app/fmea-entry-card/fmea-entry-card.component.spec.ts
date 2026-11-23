@@ -113,16 +113,28 @@ describe('FmeaEntryCardComponent', () => {
   });
 
   it.each([
-    [1, 'risk-low'],
-    [100, 'risk-low'],
-    [101, 'risk-moderate'],
-    [300, 'risk-moderate'],
-    [301, 'risk-critical'],
-  ])('marks RPN %i as %s', (rpn, riskClass) => {
-    fixture.componentRef.setInput('fmeaEntry', { ...entry, sev: rpn, occ: 1, det: 1 });
+    [5, 1, 1, 5, 'risk-low'],
+    [5, 5, 4, 100, 'risk-low'],
+    [6, 5, 4, 120, 'risk-moderate'],
+    [6, 10, 5, 300, 'risk-moderate'],
+    [8, 7, 6, 336, 'risk-critical'],
+  ])('marks RPN %i × %i × %i as %s', (sev, occ, det, rpn, riskClass) => {
+    fixture.componentRef.setInput('fmeaEntry', { ...entry, sev, occ, det });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.fmea-entry')?.classList).toContain(riskClass);
     expect(fixture.nativeElement.querySelector('.rpn')?.classList).toContain(riskClass);
+    expect(fixture.nativeElement.querySelector('.rpn strong')?.textContent).toBe(String(rpn));
+  });
+
+  it.each([9, 10])('styles severity %i as unacceptable without changing its RPN or showing a label', severity => {
+    fixture.componentRef.setInput('fmeaEntry', { ...entry, sev: severity, occ: 1, det: 1 });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.fmea-entry')?.classList).toContain('risk-unacceptable');
+    expect(fixture.nativeElement.querySelector('.rpn')?.classList).toContain('risk-unacceptable');
+    expect(fixture.nativeElement.querySelector('.rpn strong')?.textContent).toBe(String(severity));
+    expect(fixture.nativeElement.querySelector('.rpn')?.getAttribute('aria-label')).toBe(`Risk priority number ${severity}`);
+    expect(fixture.nativeElement.querySelector('.risk-label')).toBeNull();
   });
 });

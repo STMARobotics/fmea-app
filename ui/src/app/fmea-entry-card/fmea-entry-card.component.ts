@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { MatCardModule } from "@angular/material/card";
 import { RouterLink } from '@angular/router';
 import { FmeaEntry } from '../services/fmea.service';
+import { riskLevelForRatings } from '../services/fmea-risk';
 
 @Component({
   imports: [MatCardModule, RouterLink],
@@ -27,16 +28,7 @@ export class FmeaEntryCardComponent {
   });
 
   readonly riskLevel = computed(() => {
-    const rpn = this.rpn();
-    if (rpn < 1) {
-      return null;
-    }
-    if (rpn <= 100) {
-      return 'low';
-    }
-    if (rpn <= 300) {
-      return 'moderate';
-    }
-    return 'critical';
+    const entry = this.fmeaEntry();
+    return riskLevelForRatings(entry.sev, entry.occ, entry.det);
   });
 }

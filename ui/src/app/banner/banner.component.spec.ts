@@ -159,10 +159,10 @@ describe('BannerComponent', () => {
     { entries: [{ ...entry, sev: 10, occ: 10, det: 4 }], expected: 'Not event ready' },
     {
       entries: [
-        { ...entry, id: 'moderate-1', sev: 101, occ: 1, det: 1 },
-        { ...entry, id: 'low-1', sev: 100, occ: 1, det: 1 },
-        { ...entry, id: 'low-2', sev: 100, occ: 1, det: 1 },
-        { ...entry, id: 'low-3', sev: 100, occ: 1, det: 1 },
+        { ...entry, id: 'moderate-1', sev: 6, occ: 5, det: 4 },
+        { ...entry, id: 'low-1', sev: 5, occ: 5, det: 4 },
+        { ...entry, id: 'low-2', sev: 5, occ: 5, det: 4 },
+        { ...entry, id: 'low-3', sev: 5, occ: 5, det: 4 },
       ],
       expected: 'Not event ready',
     },
@@ -173,9 +173,9 @@ describe('BannerComponent', () => {
         ...Array.from({ length: 18 }, (_, index) => ({
           ...entry,
           id: `low-${index}`,
-          sev: 10,
-          occ: 10,
-          det: 1,
+          sev: 8,
+          occ: 3,
+          det: 4,
         })),
       ],
       expected: 'Event ready',
@@ -192,14 +192,14 @@ describe('BannerComponent', () => {
         ...Array.from({ length: 17 }, (_, index) => ({
           ...entry,
           id: `low-${index}`,
-          sev: 10,
-          occ: 10,
-          det: 1,
+          sev: 8,
+          occ: 3,
+          det: 4,
         })),
       ],
       expected: 'Not event ready',
     },
-    { entries: [{ ...entry, sev: 10, occ: 10, det: 1 }], expected: 'da Vinci ready' },
+    { entries: [{ ...entry, sev: 9, occ: 1, det: 1 }], expected: 'Not event ready' },
   ])('shows "$expected" in the banner for the selected team and season', async ({ entries, expected }) => {
     getEntries.mockReturnValue(of(entries));
     component.onTeamSelected('ftc-team');
@@ -212,8 +212,8 @@ describe('BannerComponent', () => {
     expect(fixture.nativeElement.querySelector('.readiness-chip')?.textContent.trim()).toBe(expected);
   });
 
-  it('shows Einstein ready for an FRC team at the highest readiness level', async () => {
-    getEntries.mockReturnValue(of([{ ...entry, sev: 10, occ: 10, det: 1 }]));
+  it('marks an FRC team not event ready when an item has unacceptable severity', async () => {
+    getEntries.mockReturnValue(of([{ ...entry, sev: 10, occ: 1, det: 1 }]));
     component.onTeamSelected('frc-team');
     component.onSeasonSelected('frc-season');
     fixture.detectChanges();
@@ -221,7 +221,7 @@ describe('BannerComponent', () => {
     fixture.detectChanges();
 
     expect(getEntries).toHaveBeenCalledWith('frc-team', 'frc-season');
-    expect(fixture.nativeElement.querySelector('.readiness-chip')?.textContent.trim()).toBe('Einstein ready');
+    expect(fixture.nativeElement.querySelector('.readiness-chip')?.textContent.trim()).toBe('Not event ready');
   });
 
   it('hides the readiness chip when the selected season has no FMEA entries', async () => {

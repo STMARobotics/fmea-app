@@ -147,16 +147,19 @@ p {
   color: #f0bd61;
 }
 
-.rpn.risk-critical {
+.rpn.risk-critical,
+.rpn.risk-unacceptable {
   border-color: rgb(240 107 107 / 48%);
   background: rgb(240 107 107 / 13%);
 }
 
-.rpn.risk-critical strong {
+.rpn.risk-critical strong,
+.rpn.risk-unacceptable strong {
   color: #ff8585;
 }
 
-.rpn.risk-critical .risk-label {
+.rpn.risk-critical .risk-label,
+.rpn.risk-unacceptable .risk-label {
   color: #ff8585;
 }
 

@@ -1,0 +1,133 @@
+<main class="fail-sheet-create-page">
+  <a class="back-link" routerLink="/fail-sheets">← Back to fail sheets</a>
+
+  <article class="create-card">
+    <p class="eyebrow">Incident log</p>
+    <h1>New fail sheet</h1>
+    <p class="intro">
+      Capture what happened while it is fresh. This is a field report, not an FMEA assessment;
+      use the notes later to build or update an FMEA entry.
+    </p>
+
+    @if (selectedTeamId$ | async; as teamId) {
+      @if (selectedSeasonId$ | async; as seasonId) {
+        @if (subsystemState$ | async; as subsystemState) {
+          @if (subsystemState.kind === 'error') {
+            <p class="message error" role="alert">{{ subsystemState.message }}</p>
+          }
+          <form [formGroup]="form" (ngSubmit)="onSubmit()">
+            <div class="field-grid">
+              <label class="field">
+                <span>Short description <span class="required" aria-hidden="true">*</span></span>
+                <input formControlName="title" type="text" maxlength="160" required>
+                @if (form.controls.title.touched && form.controls.title.invalid) {
+                  <span class="field-error">Enter a short description (up to 160 characters).</span>
+                }
+              </label>
+
+              <label class="field">
+                <span>When did it happen? <span class="required" aria-hidden="true">*</span></span>
+                <input formControlName="occurredAt" type="datetime-local" required>
+                @if (form.controls.occurredAt.touched && form.controls.occurredAt.invalid) {
+                  <span class="field-error">Enter when the issue happened.</span>
+                }
+              </label>
+
+              <label class="field">
+                <span>Subsystem or component</span>
+                <select formControlName="subsystemId">
+                  <option value="">N/A</option>
+                  @if (subsystemState.kind === 'loaded') {
+                    @for (subsystem of subsystemState.subsystems; track subsystem.id) {
+                      <option [value]="subsystem.id">{{ subsystem.name }}</option>
+                    }
+                  }
+                </select>
+                <span class="hint">Uses the team and season selected in the header.</span>
+              </label>
+
+              <label class="field">
+                <span>Other part or area</span>
+                <input formControlName="otherArea" type="text" maxlength="160">
+              </label>
+
+              <label class="field">
+                <span>Test, match, or location</span>
+                <input formControlName="context" type="text" maxlength="1000">
+              </label>
+
+              <label class="field">
+                <span>Impact on the robot <span class="required" aria-hidden="true">*</span></span>
+                <select formControlName="impact" required>
+                  <option value="">Choose impact</option>
+                  <option value="stopped">Stopped operation</option>
+                  <option value="degraded">Reduced or unreliable operation</option>
+                  <option value="no_robot_impact">No obvious robot impact</option>
+                </select>
+                @if (form.controls.impact.touched && form.controls.impact.invalid) {
+                  <span class="field-error">Choose the impact on the robot.</span>
+                }
+              </label>
+            </div>
+
+            <label class="field">
+              <span>What happened? <span class="required" aria-hidden="true">*</span></span>
+              <textarea formControlName="observed" rows="3" maxlength="4000" required></textarea>
+              @if (form.controls.observed.touched && form.controls.observed.invalid) {
+                <span class="field-error">Describe what happened.</span>
+              }
+            </label>
+
+            <label class="field">
+              <span>What should have happened?</span>
+              <textarea formControlName="expected" rows="2" maxlength="4000"></textarea>
+            </label>
+
+            <label class="field">
+              <span>What was the robot doing / what were the conditions?</span>
+              <textarea formControlName="conditions" rows="2" maxlength="2000"></textarea>
+            </label>
+
+            <label class="field">
+              <span>Checks or troubleshooting tried, and what happened?</span>
+              <textarea formControlName="troubleshooting" rows="3" maxlength="4000"></textarea>
+            </label>
+
+            <label class="field">
+              <span>Suspected cause</span>
+              <textarea formControlName="suspectedCause" rows="2" maxlength="2000"></textarea>
+            </label>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Repair or action taken</span>
+                <textarea formControlName="actionsTaken" rows="3" maxlength="4000"></textarea>
+              </label>
+
+              <label class="field">
+                <span>Current status <span class="required" aria-hidden="true">*</span></span>
+                <select formControlName="status" required>
+                  <option value="unresolved">Still unresolved</option>
+                  <option value="temporary_fix">Temporary fix</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </label>
+            </div>
+
+            @if (submissionError) {
+              <p class="message error" role="alert">{{ submissionError }}</p>
+            }
+
+            <button type="submit" [disabled]="form.invalid || submitting">
+              {{ submitting ? 'Saving…' : 'Save fail sheet' }}
+            </button>
+          </form>
+        }
+      } @else {
+        <p class="message" role="status">Select a season in the header before filling out a fail sheet.</p>
+      }
+    } @else {
+      <p class="message" role="status">Select a team and season in the header before filling out a fail sheet.</p>
+    }
+  </article>
+</main>

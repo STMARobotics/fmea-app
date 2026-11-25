@@ -1,0 +1,58 @@
+<main class="fail-sheets-page">
+  <h1 class="visually-hidden">Fail sheets</h1>
+  <div class="controls-bar">
+    <a class="create-entry-link" routerLink="/fail-sheets/new">Create new fail sheet</a>
+  </div>
+
+  @if (state$ | async; as state) {
+    @if (state.kind === 'selection-required') {
+      <p class="empty-state" role="status">Select a team and season in the header to view its fail sheets.</p>
+    } @else if (state.kind === 'loading') {
+      <p class="empty-state" role="status">Loading fail sheets…</p>
+    } @else if (state.kind === 'error') {
+      <p class="message error" role="alert">{{ state.message }}</p>
+    } @else if (state.entries.length === 0) {
+      <p class="empty-state" role="status">
+        No fail sheets have been recorded for this team and season yet.
+      </p>
+    } @else {
+      <section class="fail-sheet-grid" aria-label="Fail sheets">
+        @for (entry of state.entries; track entry.id) {
+          <a
+            class="fail-sheet-card-link"
+            [routerLink]="['/fail-sheets', entry.id]"
+            [attr.aria-label]="'View fail sheet: ' + entry.title"
+          >
+            <article
+              class="fail-sheet-card"
+              [class.status-unresolved]="entry.status === 'unresolved'"
+              [class.status-temporary-fix]="entry.status === 'temporary_fix'"
+              [class.status-resolved]="entry.status === 'resolved'"
+            >
+              <div class="card-topline">
+                <span class="component">{{ entry.subsystemName || entry.otherArea || 'Component not identified' }}</span>
+                <time [attr.datetime]="entry.occurredAt">{{ entry.occurredAt | date:'medium' }}</time>
+              </div>
+
+              <h2>{{ entry.title }}</h2>
+              <p class="observed">{{ entry.observed }}</p>
+
+              <div class="card-summary">
+                <div class="impact">
+                  <span>IMPACT</span>
+                  <strong>{{ impactLabel(entry.impact) }}</strong>
+                </div>
+                <span
+                  class="status"
+                  [class.unresolved]="entry.status === 'unresolved'"
+                  [class.temporary-fix]="entry.status === 'temporary_fix'"
+                  [class.resolved]="entry.status === 'resolved'"
+                >{{ statusLabel(entry.status) }}</span>
+              </div>
+            </article>
+          </a>
+        }
+      </section>
+    }
+  }
+</main>

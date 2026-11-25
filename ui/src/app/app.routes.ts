@@ -6,8 +6,14 @@ import { FmeaEntryCreatePageComponent } from './fmea-entry-create-page/fmea-entr
 import { ActionItemsPageComponent } from './action-items-page/action-items-page.component';
 import { TeamsSeasonsPageComponent } from './teams-seasons-page/teams-seasons-page.component';
 import { SubsystemsPageComponent } from './subsystems-page/subsystems-page.component';
+import { FailSheetsPageComponent } from './fail-sheets-page/fail-sheets-page.component';
+import { FailSheetCreatePageComponent } from './fail-sheet-create-page/fail-sheet-create-page.component';
+import { FailSheetDetailPageComponent } from './fail-sheet-detail-page/fail-sheet-detail-page.component';
 
 export const routes: Routes = [
+  { path: 'fail-sheets/new', component: FailSheetCreatePageComponent },
+  { path: 'fail-sheets/:failSheetId', component: FailSheetDetailPageComponent },
+  { path: 'fail-sheets', component: FailSheetsPageComponent },
   { path: 'action-items', component: ActionItemsPageComponent },
   { path: 'manage/teams-seasons', component: TeamsSeasonsPageComponent },
   { path: 'manage/subsystems', component: SubsystemsPageComponent },

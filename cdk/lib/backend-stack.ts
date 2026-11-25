@@ -164,6 +164,38 @@ export class BackendStack extends cdk.Stack {
       'replace-action-items.handler.ts',
       table,
     );
+    const createFailSheetHandler = new nodejs.NodejsFunction(this, 'CreateFailSheetFunction', {
+      runtime: lambda.Runtime.NODEJS_24_X,
+      architecture: lambda.Architecture.ARM_64,
+      entry: path.join(__dirname, '../../service/src/fail-sheet/create-fail-sheet.handler.ts'),
+      handler: 'handler',
+      environment: { TABLE_NAME: table.tableName },
+      timeout: cdk.Duration.seconds(10),
+    });
+    const listFailSheetsHandler = new nodejs.NodejsFunction(this, 'ListFailSheetsFunction', {
+      runtime: lambda.Runtime.NODEJS_24_X,
+      architecture: lambda.Architecture.ARM_64,
+      entry: path.join(__dirname, '../../service/src/fail-sheet/list-fail-sheets.handler.ts'),
+      handler: 'handler',
+      environment: { TABLE_NAME: table.tableName },
+      timeout: cdk.Duration.seconds(10),
+    });
+    const getFailSheetHandler = new nodejs.NodejsFunction(this, 'GetFailSheetFunction', {
+      runtime: lambda.Runtime.NODEJS_24_X,
+      architecture: lambda.Architecture.ARM_64,
+      entry: path.join(__dirname, '../../service/src/fail-sheet/get-fail-sheet.handler.ts'),
+      handler: 'handler',
+      environment: { TABLE_NAME: table.tableName },
+      timeout: cdk.Duration.seconds(10),
+    });
+    const updateFailSheetHandler = new nodejs.NodejsFunction(this, 'UpdateFailSheetFunction', {
+      runtime: lambda.Runtime.NODEJS_24_X,
+      architecture: lambda.Architecture.ARM_64,
+      entry: path.join(__dirname, '../../service/src/fail-sheet/update-fail-sheet.handler.ts'),
+      handler: 'handler',
+      environment: { TABLE_NAME: table.tableName },
+      timeout: cdk.Duration.seconds(10),
+    });
 
     table.grantWriteData(createHandler);
     table.grantReadData(listHandler);
@@ -188,6 +220,10 @@ export class BackendStack extends cdk.Stack {
     table.grantReadWriteData(deleteActionItemHandler);
     table.grantReadWriteData(createActionItemHandler);
     table.grantReadWriteData(replaceActionItemsHandler);
+    table.grantReadWriteData(createFailSheetHandler);
+    table.grantReadData(listFailSheetsHandler);
+    table.grantReadData(getFailSheetHandler);
+    table.grantReadWriteData(updateFailSheetHandler);
     configureActivityPublisher(this, table, [createFmeaEntryHandler, deleteFmeaEntryHandler], 'fmea');
 
     const authorizerHandler = new nodejs.NodejsFunction(this, 'GoogleWorkspaceAuthorizer', {
@@ -393,6 +429,26 @@ export class BackendStack extends cdk.Stack {
       path: '/api/fmea/{fmeaId}/action-items',
       methods: [apigwv2.HttpMethod.PUT],
       integration: new integrations.HttpLambdaIntegration('ReplaceActionItemsIntegration', replaceActionItemsHandler),
+    });
+    this.httpApi.addRoutes({
+      path: '/api/fail-sheets',
+      methods: [apigwv2.HttpMethod.POST],
+      integration: new integrations.HttpLambdaIntegration('CreateFailSheetIntegration', createFailSheetHandler),
+    });
+    this.httpApi.addRoutes({
+      path: '/api/fail-sheets/{teamId}/{seasonId}',
+      methods: [apigwv2.HttpMethod.GET],
+      integration: new integrations.HttpLambdaIntegration('ListFailSheetsIntegration', listFailSheetsHandler),
+    });
+    this.httpApi.addRoutes({
+      path: '/api/fail-sheets/{failSheetId}',
+      methods: [apigwv2.HttpMethod.GET],
+      integration: new integrations.HttpLambdaIntegration('GetFailSheetIntegration', getFailSheetHandler),
+    });
+    this.httpApi.addRoutes({
+      path: '/api/fail-sheets/{failSheetId}',
+      methods: [apigwv2.HttpMethod.PATCH],
+      integration: new integrations.HttpLambdaIntegration('UpdateFailSheetIntegration', updateFailSheetHandler),
     });
 
     new cdk.CfnOutput(this, 'ApiUrl', {

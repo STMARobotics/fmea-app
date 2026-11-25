@@ -1,0 +1,171 @@
+<main class="fail-sheet-detail-page">
+  @if (detailState$ | async; as state) {
+    <div class="entry-actions page-nav">
+      <button class="back-link" type="button" (click)="goBack()">← Back to fail sheets</button>
+      @if (state.kind === 'loaded' && !editing) {
+        <button class="edit-button" type="button" (click)="startEditing(currentEntry(state.entry))">Edit</button>
+      }
+    </div>
+
+    @if (state.kind === 'loading') {
+      <p class="message" role="status">Loading fail sheet…</p>
+    } @else if (state.kind === 'error') {
+      <p class="message error" role="alert">{{ state.message }}</p>
+    } @else {
+      @let entry = currentEntry(state.entry);
+      <article class="detail-content">
+        <form [formGroup]="form" (ngSubmit)="saveChanges(entry)">
+          <header class="detail-header">
+            <div class="header-copy">
+              <span class="subsystem">{{ entry.subsystemName || entry.otherArea || 'N/A' }}</span>
+              @if (editing) {
+                <label class="field title-field">
+                  <span>Short description <span class="required" aria-hidden="true">*</span></span>
+                  <input formControlName="title" type="text" maxlength="160" required>
+                </label>
+              } @else {
+                <h1>{{ entry.title }}</h1>
+              }
+              <p class="record-meta">
+                Occurred {{ entry.occurredAt | date:'medium' }} · Reported by {{ entry.reportedBy }}
+              </p>
+            </div>
+
+            <div class="header-summary">
+              @if (editing) {
+                <label class="field">
+                  <span>Impact <span class="required" aria-hidden="true">*</span></span>
+                  <select formControlName="impact" required>
+                    <option value="stopped">Stopped operation</option>
+                    <option value="degraded">Reduced or unreliable operation</option>
+                    <option value="no_robot_impact">No obvious robot impact</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Current status <span class="required" aria-hidden="true">*</span></span>
+                  <select formControlName="status" required>
+                    <option value="unresolved">Still unresolved</option>
+                    <option value="temporary_fix">Temporary fix</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                </label>
+              } @else {
+                <div class="impact">
+                  <span>IMPACT</span>
+                  <strong>{{ impactLabel(entry.impact) }}</strong>
+                </div>
+                <span
+                  class="status"
+                  [class.unresolved]="entry.status === 'unresolved'"
+                  [class.temporary-fix]="entry.status === 'temporary_fix'"
+                  [class.resolved]="entry.status === 'resolved'"
+                >{{ statusLabel(entry.status) }}</span>
+              }
+            </div>
+          </header>
+
+          <section class="detail-section">
+            <h2>What happened?</h2>
+            @if (editing) {
+              <label class="field">
+                <span>Observed problem <span class="required" aria-hidden="true">*</span></span>
+                <textarea formControlName="observed" rows="4" maxlength="4000" required></textarea>
+              </label>
+            } @else {
+              <p>{{ entry.observed }}</p>
+            }
+          </section>
+
+          <div class="detail-columns">
+            <section class="detail-section">
+              @if (editing) {
+                <label class="field">
+                  <span>Subsystem</span>
+                  <select formControlName="subsystemId">
+                    <option value="">N/A</option>
+                    @for (subsystem of state.subsystems; track subsystem.id) {
+                      <option [value]="subsystem.id">{{ subsystem.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Other part or area</span>
+                  <input formControlName="otherArea" type="text" maxlength="160">
+                </label>
+              } @else {
+                <h2>Subsystem or component</h2>
+                <p>{{ entry.subsystemName || entry.otherArea || 'N/A' }}</p>
+              }
+            </section>
+
+            <section class="detail-section">
+              @if (editing) {
+                <label class="field">
+                  <span>Test, match, or location</span>
+                  <input formControlName="context" type="text" maxlength="1000">
+                </label>
+                <label class="field">
+                  <span>What was the robot doing / what were the conditions?</span>
+                  <textarea formControlName="conditions" rows="3" maxlength="2000"></textarea>
+                </label>
+              } @else {
+                <h2>Context</h2>
+                <dl>
+                  <div><dt>Test, match, or location</dt><dd>{{ entry.context || 'Not recorded' }}</dd></div>
+                  <div><dt>Conditions</dt><dd>{{ entry.conditions || 'Not recorded' }}</dd></div>
+                </dl>
+              }
+            </section>
+          </div>
+
+          <section class="detail-section">
+            <h2>Investigation and follow-up</h2>
+            <div class="follow-up-grid">
+              @if (editing) {
+                <label class="field">
+                  <span>What should have happened?</span>
+                  <textarea formControlName="expected" rows="3" maxlength="4000"></textarea>
+                </label>
+                <label class="field">
+                  <span>Checks or troubleshooting tried, and what happened?</span>
+                  <textarea formControlName="troubleshooting" rows="3" maxlength="4000"></textarea>
+                </label>
+                <label class="field">
+                  <span>Suspected cause</span>
+                  <textarea formControlName="suspectedCause" rows="3" maxlength="2000"></textarea>
+                </label>
+                <label class="field">
+                  <span>Repair or action taken</span>
+                  <textarea formControlName="actionsTaken" rows="3" maxlength="4000"></textarea>
+                </label>
+              } @else {
+                <div><h3>Expected behavior</h3><p>{{ entry.expected || 'Not recorded' }}</p></div>
+                <div><h3>Checks tried</h3><p>{{ entry.troubleshooting || 'Not recorded' }}</p></div>
+                <div><h3>Suspected cause</h3><p>{{ entry.suspectedCause || 'Not recorded' }}</p></div>
+                <div><h3>Repair or action taken</h3><p>{{ entry.actionsTaken || 'Not recorded' }}</p></div>
+              }
+            </div>
+          </section>
+
+          @if (submissionError) {
+            <p class="message error" role="alert">{{ submissionError }}</p>
+          }
+          @if (editing && form.invalid && form.touched) {
+            <p class="message error" role="alert">Complete the required fields before saving.</p>
+          }
+
+          @if (editing) {
+            <div class="entry-actions form-actions">
+              <button type="submit" [disabled]="saving">
+                {{ saving ? 'Saving…' : 'Save changes' }}
+              </button>
+              <button type="button" [disabled]="saving" (click)="cancelEditing(entry)">Cancel</button>
+            </div>
+          }
+
+          <p class="updated entry-updated">Fail sheet updated {{ entry.lastUpdatedAt | date:'medium' }}</p>
+        </form>
+      </article>
+    }
+  }
+</main>

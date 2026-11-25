@@ -9,6 +9,8 @@ import { routes } from './app.routes';
 import { BannerComponent } from './banner/banner.component';
 import { FmeaSelectionService } from './services/fmea-selection.service';
 import { FmeaService } from './services/fmea.service';
+import { FailSheetService } from './services/fail-sheet.service';
+import { SubsystemService } from './services/subsystem.service';
 import { SeasonService } from './services/season.service';
 import { TeamService } from './services/team.service';
 
@@ -36,6 +38,28 @@ describe('App', () => {
         provideRouter(routes),
         { provide: GoogleAuthService, useValue: authMock },
         { provide: FmeaService, useValue: { getFmeaEntriesForTeam: () => of([]), fmeaEntriesChanged$: of() } },
+        {
+          provide: FailSheetService,
+          useValue: {
+            getFailSheets: () => of([]),
+            getFailSheet: () => of({
+              id: 'sheet-1',
+              teamId: 'team-1',
+              seasonId: 'season-1',
+              title: 'Drive motor stopped',
+              occurredAt: '2026-11-24T18:00:00.000Z',
+              observed: 'Motor stopped.',
+              impact: 'stopped',
+              status: 'unresolved',
+              reportedBy: 'Test Engineer',
+              reportedByEmail: 'tester@example.org',
+              createdAt: '2026-11-24T18:01:00.000Z',
+              lastUpdatedAt: '2026-11-24T18:01:00.000Z',
+            }),
+            failSheetsChanged$: new Subject<void>(),
+          },
+        },
+        { provide: SubsystemService, useValue: { getSubsystemsForTeam: () => of([]) } },
         { provide: SeasonService, useValue: { getAllSeasons: () => of([]), seasonsChanged$: new Subject<void>() } },
         { provide: TeamService, useValue: { getAllTeams: () => of([]), teamsChanged$: new Subject<void>() } },
       ],
@@ -81,6 +105,28 @@ describe('App', () => {
     expect(fixture.nativeElement.querySelector('app-action-items-page')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-action-items-page .page-header')).toBeNull();
     expect(fixture.nativeElement.querySelector('banner')).toBeTruthy();
+  });
+
+  it('opens the fail sheets page with the shared team and season banner', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/fail-sheets');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/fail-sheets');
+    expect(fixture.nativeElement.querySelector('app-fail-sheets-page h1')?.textContent).toBe('Fail sheets');
+    expect(fixture.nativeElement.querySelector('banner')).toBeTruthy();
+  });
+
+  it('opens a fail-sheet detail page', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/fail-sheets/sheet-1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/fail-sheets/sheet-1');
+    expect(fixture.nativeElement.querySelector('app-fail-sheet-detail-page h1')?.textContent)
+      .toContain('Drive motor stopped');
   });
 
   it('opens the FMEA information page', async () => {

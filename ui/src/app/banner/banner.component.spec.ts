@@ -97,9 +97,10 @@ describe('BannerComponent', () => {
     expect(Array.from(pageLinks).map(link => [link.textContent?.trim(), link.getAttribute('href')]))
       .toEqual([
         ['FMEA table', '/fmea'],
+        ['Fail sheets', '/fail-sheets'],
         ['Action items', '/action-items'],
-        ['Teams & seasons', '/manage/teams-seasons'],
         ['Subsystems', '/manage/subsystems'],
+        ['Teams & seasons', '/manage/teams-seasons'],
       ]);
   });
 

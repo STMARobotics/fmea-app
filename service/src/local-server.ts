@@ -4,6 +4,10 @@ import { prodConfig } from '../../cdk/lib/config.js';
 import { handler as createActionItem } from './fmea/create-action-item.handler.js';
 import { handler as deleteActionItem } from './fmea/delete-action-item.handler.js';
 import { handler as createFmeaEntry } from './fmea/create-fmea-entry.handler.js';
+import { handler as createFailSheet } from './fail-sheet/create-fail-sheet.handler.js';
+import { handler as getFailSheet } from './fail-sheet/get-fail-sheet.handler.js';
+import { handler as listFailSheets } from './fail-sheet/list-fail-sheets.handler.js';
+import { handler as updateFailSheet } from './fail-sheet/update-fail-sheet.handler.js';
 import { handler as deleteFmeaEntry } from './fmea/delete-fmea-entry.handler.js';
 import { handler as getFmeaEntry } from './fmea/get-fmea-entry.handler.js';
 import { handler as listFmeaEntries } from './fmea/list-fmea-entries.handler.js';
@@ -69,6 +73,10 @@ const routes: { method: string; path: string; handler: ApiHandler }[] = [
   { method: 'GET', path: '/api/fmea/:fmeaId', handler: getFmeaEntry },
   { method: 'PATCH', path: '/api/fmea/:fmeaId', handler: updateFmeaEntry },
   { method: 'DELETE', path: '/api/fmea/:fmeaId', handler: deleteFmeaEntry },
+  { method: 'GET', path: '/api/fail-sheets/:teamId/:seasonId', handler: listFailSheets },
+  { method: 'POST', path: '/api/fail-sheets', handler: createFailSheet },
+  { method: 'GET', path: '/api/fail-sheets/:failSheetId', handler: getFailSheet },
+  { method: 'PATCH', path: '/api/fail-sheets/:failSheetId', handler: updateFailSheet },
   { method: 'POST', path: '/api/fmea/:fmeaId/action-items', handler: createActionItem },
   { method: 'PUT', path: '/api/fmea/:fmeaId/action-items', handler: replaceActionItems },
   { method: 'PATCH', path: '/api/action-item/:actionItemId', handler: updateActionItem },

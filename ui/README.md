@@ -2,6 +2,10 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.1.
 
+The app includes a separate **Fail sheets** workflow for recording incidents during testing or
+competition. Fail sheets capture observations and troubleshooting notes for later FMEA work; they
+are stored separately and do not create or update FMEA entries.
+
 ## Development server
 
 To start a local development server, run:

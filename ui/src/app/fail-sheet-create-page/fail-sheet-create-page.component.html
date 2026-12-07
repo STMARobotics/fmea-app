@@ -33,41 +33,51 @@
                 }
               </label>
 
-              <label class="field">
-                <span>Subsystem or component</span>
-                <select formControlName="subsystemId">
-                  <option value="">N/A</option>
-                  @if (subsystemState.kind === 'loaded') {
+              <fieldset class="field subsystem-selector">
+                <legend>Affected subsystems</legend>
+                @if (subsystemState.kind === 'loaded' && subsystemState.subsystems.length > 0) {
+                  <div class="subsystem-options">
                     @for (subsystem of subsystemState.subsystems; track subsystem.id) {
-                      <option [value]="subsystem.id">{{ subsystem.name }}</option>
+                      <label
+                        class="subsystem-option"
+                        [class.selected]="form.controls.subsystemIds.value.includes(subsystem.id)"
+                      >
+                        <input
+                          type="checkbox"
+                          [checked]="form.controls.subsystemIds.value.includes(subsystem.id)"
+                          (change)="toggleSubsystem(subsystem.id, $event)"
+                        >
+                        <span>{{ subsystem.name }}</span>
+                      </label>
                     }
-                  }
-                </select>
-                <span class="hint">Uses the team and season selected in the header.</span>
-              </label>
-
-              <label class="field">
-                <span>Other part or area</span>
-                <input formControlName="otherArea" type="text" maxlength="160">
-              </label>
+                  </div>
+                } @else if (subsystemState.kind === 'loaded') {
+                  <span class="hint">No subsystems are available for this team and season.</span>
+                }
+                <span class="hint">Select all that apply.</span>
+              </fieldset>
 
               <label class="field">
                 <span>Test, match, or location</span>
                 <input formControlName="context" type="text" maxlength="1000">
               </label>
 
-              <label class="field">
-                <span>Impact on the robot <span class="required" aria-hidden="true">*</span></span>
-                <select formControlName="impact" required>
-                  <option value="">Choose impact</option>
-                  <option value="stopped">Stopped operation</option>
-                  <option value="degraded">Reduced or unreliable operation</option>
-                  <option value="no_robot_impact">No obvious robot impact</option>
-                </select>
-                @if (form.controls.impact.touched && form.controls.impact.invalid) {
-                  <span class="field-error">Choose the impact on the robot.</span>
-                }
-              </label>
+              <div class="field">
+                <span id="impact-on-robot-label">
+                  Impact on the robot <span class="required" aria-hidden="true">*</span>
+                </span>
+                <mat-form-field class="form-select-field" appearance="outline" subscriptSizing="dynamic">
+                  <mat-select aria-labelledby="impact-on-robot-label" formControlName="impact" required>
+                    <mat-option value="" disabled>Choose impact</mat-option>
+                    <mat-option value="stopped">Stopped operation</mat-option>
+                    <mat-option value="degraded">Reduced or unreliable operation</mat-option>
+                    <mat-option value="no_robot_impact">No obvious robot impact</mat-option>
+                  </mat-select>
+                  @if (form.controls.impact.touched && form.controls.impact.invalid) {
+                    <mat-error>Choose the impact on the robot.</mat-error>
+                  }
+                </mat-form-field>
+              </div>
             </div>
 
             <label class="field">
@@ -104,14 +114,18 @@
                 <textarea formControlName="actionsTaken" rows="3" maxlength="4000"></textarea>
               </label>
 
-              <label class="field">
-                <span>Current status <span class="required" aria-hidden="true">*</span></span>
-                <select formControlName="status" required>
-                  <option value="unresolved">Still unresolved</option>
-                  <option value="temporary_fix">Temporary fix</option>
-                  <option value="resolved">Resolved</option>
-                </select>
-              </label>
+              <div class="field">
+                <span id="current-status-label">
+                  Current status <span class="required" aria-hidden="true">*</span>
+                </span>
+                <mat-form-field class="form-select-field" appearance="outline" subscriptSizing="dynamic">
+                  <mat-select aria-labelledby="current-status-label" formControlName="status" required>
+                    <mat-option value="unresolved">Still unresolved</mat-option>
+                    <mat-option value="temporary_fix">Temporary fix</mat-option>
+                    <mat-option value="resolved">Resolved</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
             </div>
 
             @if (submissionError) {

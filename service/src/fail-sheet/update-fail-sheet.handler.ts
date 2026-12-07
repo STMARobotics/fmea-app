@@ -1,6 +1,5 @@
 import {
   ConditionalCheckFailedException,
-  GetItemCommand,
   UpdateItemCommand,
   type AttributeValue,
 } from '@aws-sdk/client-dynamodb';
@@ -12,7 +11,9 @@ import {
   isUpdateFailSheetRequest,
   jsonResponse,
   parseRequestBody,
+  requestedSubsystemIds,
   readFailSheet,
+  resolveSubsystemNames,
   type HttpEvent,
 } from './fail-sheet-utils.js';
 
@@ -33,36 +34,23 @@ export const handler = async (event: HttpEvent) => {
 
     const teamId = existing.teamId?.S;
     const seasonId = existing.seasonId?.S;
-    const subsystemId = request.subsystemId?.trim();
+    const subsystemIds = requestedSubsystemIds(request);
     if (!teamId || !seasonId || !existing.pk || !existing.sk) {
       throw new Error('DynamoDB returned a malformed fail sheet.');
     }
 
-    let subsystemName = '';
-    if (subsystemId) {
-      const subsystemResult = await dynamoDB.send(new GetItemCommand({
-        TableName: getTableName(),
-        Key: {
-          pk: { S: `TEAM#${teamId}` },
-          sk: { S: `SUBSYSTEM#${subsystemId}` },
-        },
-        ConsistentRead: true,
-      }));
-      if (!subsystemResult.Item || subsystemResult.Item.seasonId?.S !== seasonId) {
-        return jsonResponse(400, { message: 'Select a subsystem from the fail sheet’s team and season.' });
-      }
-      subsystemName = subsystemResult.Item.name?.S ?? '';
-      if (!subsystemName) {
-        throw new Error('DynamoDB returned a subsystem without a name.');
-      }
+    const subsystemNames = await resolveSubsystemNames(teamId, seasonId, subsystemIds);
+    if (!subsystemNames) {
+      return jsonResponse(400, { message: 'Select subsystems from the fail sheet’s team and season.' });
     }
 
     const now = new Date().toISOString();
     const values: Record<string, AttributeValue> = {
       title: { S: request.title.trim() },
-      subsystemId: { S: subsystemId ?? '' },
-      subsystemName: { S: subsystemName },
-      otherArea: { S: request.otherArea?.trim() ?? '' },
+      subsystemIds: { L: subsystemIds.map(id => ({ S: id })) },
+      subsystemNames: { L: subsystemNames.map(name => ({ S: name })) },
+      subsystemId: { S: '' },
+      subsystemName: { S: '' },
       context: { S: request.context?.trim() ?? '' },
       observed: { S: request.observed.trim() },
       expected: { S: request.expected?.trim() ?? '' },

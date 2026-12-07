@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   DynamoDBClient,
+  GetItemCommand,
   QueryCommand,
   type AttributeValue,
 } from '@aws-sdk/client-dynamodb';
@@ -31,6 +32,7 @@ export type CreateFailSheetRequest = {
   seasonId: string;
   title: string;
   occurredAt: string;
+  subsystemIds?: string[];
   subsystemId?: string;
   otherArea?: string;
   context?: string;
@@ -48,6 +50,7 @@ export type UpdateFailSheetRequest = Omit<CreateFailSheetRequest, 'teamId' | 'se
 
 export type FailSheet = CreateFailSheetRequest & {
   id: string;
+  subsystemNames?: string[];
   subsystemName?: string;
   reportedBy: string;
   reportedByEmail: string;
@@ -97,6 +100,12 @@ const isFailSheetContent = (
   request: Record<string, unknown>,
 ): request is Record<string, unknown> & UpdateFailSheetRequest =>
   isText(request.title, 160) && request.title.trim().length > 0 &&
+  (request.subsystemIds === undefined ||
+    (Array.isArray(request.subsystemIds) &&
+      request.subsystemIds.every(id =>
+        typeof id === 'string' && id.trim().length > 0 && id.trim().length <= 256,
+      ) &&
+      new Set(request.subsystemIds.map(id => id.trim())).size === request.subsystemIds.length)) &&
   (request.subsystemId === undefined ||
     (typeof request.subsystemId === 'string' && request.subsystemId.trim().length > 0)) &&
   isText(request.otherArea ?? '', 160) &&
@@ -146,15 +155,25 @@ export const readFailSheet = (item: Record<string, AttributeValue>): FailSheet =
   }
 
   const subsystemName = item.subsystemName?.S;
+  const subsystemIds = item.subsystemIds?.L?.map(value => {
+    if (!value.S) throw new Error('DynamoDB returned a fail sheet with a malformed subsystem ID.');
+    return value.S;
+  }) ?? (item.subsystemId?.S ? [item.subsystemId.S] : []);
+  const subsystemNames = item.subsystemNames?.L?.map(value => {
+    if (!value.S) throw new Error('DynamoDB returned a fail sheet with a malformed subsystem name.');
+    return value.S;
+  }) ?? (subsystemName ? [subsystemName] : []);
   return {
     id,
     teamId: requiredString(item, 'teamId'),
     seasonId: requiredString(item, 'seasonId'),
     title: requiredString(item, 'title'),
     occurredAt: requiredString(item, 'occurredAt'),
-    ...(item.subsystemId?.S ? { subsystemId: item.subsystemId.S } : {}),
+    ...(subsystemIds.length ? { subsystemIds } : {}),
+    ...(subsystemNames.length ? { subsystemNames } : {}),
+    ...(subsystemIds.length === 1 ? { subsystemId: subsystemIds[0] } : {}),
+    ...(subsystemNames.length === 1 ? { subsystemName: subsystemNames[0] } : {}),
     ...(item.otherArea?.S ? { otherArea: item.otherArea.S } : {}),
-    ...(subsystemName ? { subsystemName } : {}),
     ...(item.context?.S ? { context: item.context.S } : {}),
     observed: requiredString(item, 'observed'),
     ...(item.expected?.S ? { expected: item.expected.S } : {}),
@@ -169,6 +188,35 @@ export const readFailSheet = (item: Record<string, AttributeValue>): FailSheet =
     createdAt: requiredString(item, 'createdAt'),
     lastUpdatedAt: requiredString(item, 'lastUpdatedAt'),
   };
+};
+
+export const requestedSubsystemIds = (
+  request: CreateFailSheetRequest | UpdateFailSheetRequest,
+): string[] => (request.subsystemIds ?? (request.subsystemId ? [request.subsystemId] : []))
+  .map(id => id.trim());
+
+export const resolveSubsystemNames = async (
+  teamId: string,
+  seasonId: string,
+  subsystemIds: string[],
+): Promise<string[] | null> => {
+  const tableName = getTableName();
+  const results = await Promise.all(subsystemIds.map(subsystemId => dynamoDB.send(new GetItemCommand({
+    TableName: tableName,
+    Key: {
+      pk: { S: `TEAM#${teamId}` },
+      sk: { S: `SUBSYSTEM#${subsystemId}` },
+    },
+    ConsistentRead: true,
+  }))));
+  const names: string[] = [];
+  for (const result of results) {
+    if (!result.Item || result.Item.seasonId?.S !== seasonId) return null;
+    const name = result.Item.name?.S;
+    if (!name) throw new Error('DynamoDB returned a subsystem without a name.');
+    names.push(name);
+  }
+  return names;
 };
 
 export const createFailSheetId = (): string => randomUUID();

@@ -11,7 +11,7 @@ const payload = {
   seasonId: 'season-1',
   title: 'Drive motor stopped',
   occurredAt: '2026-11-24T18:00:00.000Z',
-  subsystemId: 'drive',
+  subsystemIds: ['drive', 'intake'],
   observed: 'Left drive motor stopped during a turn.',
   impact: 'stopped',
   status: 'temporary_fix',
@@ -42,7 +42,13 @@ function database(t: TestContext) {
     seasonId: { S: 'season-1' },
     name: { S: 'Drivetrain' },
   };
-  for (const item of [team, season, subsystem]) rows.set(key(item), item);
+  const secondSubsystem = {
+    pk: { S: 'TEAM#team-1' },
+    sk: { S: 'SUBSYSTEM#intake' },
+    seasonId: { S: 'season-1' },
+    name: { S: 'Intake' },
+  };
+  for (const item of [team, season, subsystem, secondSubsystem]) rows.set(key(item), item);
 
   t.mock.method(dynamoDB, 'send', async (command: any) => {
     const input = command.input;
@@ -109,11 +115,13 @@ test('creates a separate fail sheet and lists it for the matching team and seaso
   }));
   assert.equal(created.statusCode, 201);
   const saved = JSON.parse(created.body);
-  assert.equal(saved.subsystemName, 'Drivetrain');
+  assert.equal(saved.subsystemName, undefined);
+  assert.deepEqual(saved.subsystemIds, ['drive', 'intake']);
+  assert.deepEqual(saved.subsystemNames, ['Drivetrain', 'Intake']);
   assert.equal(saved.reportedBy, 'Test Engineer');
   assert.equal(saved.conditions, 'During a fast turn.');
   assert.equal(rows.get(`TEAM#team-1|FAIL#${payload.occurredAt}#${saved.id}`)?.recordType.S, 'FAIL_SHEET');
-  assert.equal([...rows.values()].some(item => item.pk.S === `SUBSYSTEM#${payload.subsystemId}`), false);
+  assert.equal([...rows.values()].some(item => item.pk.S === 'SUBSYSTEM#drive'), false);
 
   const listed = await listFailSheets({
     pathParameters: { teamId: 'team-1', seasonId: 'season-1' },
@@ -133,7 +141,7 @@ test('creates a separate fail sheet and lists it for the matching team and seaso
       seasonId: undefined,
       occurredAt: undefined,
       title: 'Drive motor repaired',
-      subsystemId: 'drive',
+      subsystemIds: ['drive', 'intake'],
       status: 'resolved',
     }),
   });
@@ -151,7 +159,7 @@ test('rejects incomplete reports and unknown subsystems', async (t) => {
 
   const wrongSubsystem = await createFailSheet(createRequest({
     ...payload,
-    subsystemId: 'missing',
+    subsystemIds: ['drive', 'missing'],
   }));
   assert.equal(wrongSubsystem.statusCode, 400);
 });

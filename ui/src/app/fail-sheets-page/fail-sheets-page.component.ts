@@ -59,4 +59,15 @@ export class FailSheetsPageComponent {
       case 'resolved': return 'Resolved';
     }
   }
+
+  subsystemLabels(entry: FailSheet): string[] {
+    const names = entry.subsystemNames?.length
+      ? entry.subsystemNames
+      : entry.subsystemName
+        ? [entry.subsystemName]
+        : entry.otherArea
+          ? [entry.otherArea]
+          : [];
+    return names.length ? names : ['Component not identified'];
+  }
 }

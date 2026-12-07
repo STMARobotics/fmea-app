@@ -47,6 +47,7 @@ describe('FailSheetCreatePageComponent', () => {
           useValue: {
             getSubsystemsForTeam: () => of([
               { id: 'drive-1', teamId: 'team-1', seasonId: 'season-1', name: 'Drivetrain' },
+              { id: 'intake-1', teamId: 'team-1', seasonId: 'season-1', name: 'Intake' },
             ]),
           },
         },
@@ -68,16 +69,31 @@ describe('FailSheetCreatePageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('This is a field report, not an FMEA assessment');
     expect(fixture.nativeElement.textContent).toContain('What happened?');
     expect(fixture.nativeElement.querySelectorAll('input[placeholder], textarea[placeholder]')).toHaveLength(0);
-    expect(
-      fixture.nativeElement.querySelector('[formControlName="subsystemId"] option')?.textContent?.trim(),
-    ).toBe('N/A');
+    const subsystemSelect = fixture.nativeElement.querySelector(
+      '.subsystem-selector',
+    ) as HTMLFieldSetElement;
+    expect(subsystemSelect.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
+    expect(subsystemSelect.textContent).toContain('Affected subsystems');
+    expect(fixture.nativeElement.textContent).not.toContain('Other part or area');
+    expect(fixture.nativeElement.querySelectorAll('mat-select')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('select')).toBeNull();
+  });
+
+  it('updates the affected subsystem selection when checkboxes change', () => {
+    const checkbox = fixture.nativeElement.querySelector(
+      '.subsystem-option input',
+    ) as HTMLInputElement;
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(component.form.controls.subsystemIds.value).toEqual(['drive-1']);
   });
 
   it('saves incident details independently of FMEA and returns to the fail-sheet list', async () => {
     component.form.patchValue({
       title: '  Drive motor stopped  ',
       occurredAt: '2026-11-24T18:00',
-      subsystemId: 'drive-1',
+      subsystemIds: ['drive-1', 'intake-1'],
       observed: '  Motor stopped during a turn.  ',
       impact: 'stopped',
       status: 'unresolved',
@@ -90,7 +106,7 @@ describe('FailSheetCreatePageComponent', () => {
       seasonId: 'season-1',
       title: 'Drive motor stopped',
       occurredAt: new Date('2026-11-24T18:00').toISOString(),
-      subsystemId: 'drive-1',
+      subsystemIds: ['drive-1', 'intake-1'],
       observed: 'Motor stopped during a turn.',
       impact: 'stopped',
       status: 'unresolved',

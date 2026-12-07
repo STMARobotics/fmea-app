@@ -2,6 +2,8 @@ import { AsyncPipe, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { catchError, distinctUntilChanged, firstValueFrom, map, Observable, of, startWith, switchMap } from 'rxjs';
 import {
   FailSheet,
@@ -18,7 +20,7 @@ type DetailState =
   | { kind: 'error'; message: string };
 
 @Component({
-  imports: [AsyncPipe, DatePipe, ReactiveFormsModule],
+  imports: [AsyncPipe, DatePipe, MatFormFieldModule, MatSelectModule, ReactiveFormsModule],
   selector: 'app-fail-sheet-detail-page',
   styleUrl: './fail-sheet-detail-page.component.scss',
   templateUrl: './fail-sheet-detail-page.component.html',
@@ -33,8 +35,7 @@ export class FailSheetDetailPageComponent {
 
   readonly form = this.formBuilder.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(160)]],
-    subsystemId: [''],
-    otherArea: ['', Validators.maxLength(160)],
+    subsystemIds: this.formBuilder.nonNullable.control<string[]>([]),
     context: ['', Validators.maxLength(1000)],
     observed: ['', [Validators.required, Validators.maxLength(4000)]],
     expected: ['', Validators.maxLength(4000)],
@@ -96,16 +97,44 @@ export class FailSheetDetailPageComponent {
     }
   }
 
+  subsystemLabels(entry: FailSheet): string[] {
+    const names = entry.subsystemNames?.length
+      ? entry.subsystemNames
+      : entry.subsystemName
+        ? [entry.subsystemName]
+        : entry.otherArea
+          ? [entry.otherArea]
+          : [];
+    return names.length ? names : ['N/A'];
+  }
+
+  toggleSubsystem(subsystemId: string, event: Event): void {
+    const checkbox = event.currentTarget;
+    if (!(checkbox instanceof HTMLInputElement)) {
+      throw new Error('Subsystem selection must be changed with a checkbox.');
+    }
+
+    const selectedIds = this.form.controls.subsystemIds.value;
+    const nextSelectedIds = checkbox.checked
+      ? [...new Set([...selectedIds, subsystemId])]
+      : selectedIds.filter(id => id !== subsystemId);
+    this.form.controls.subsystemIds.setValue(nextSelectedIds);
+  }
+
   goBack(): void {
     this.navigationHistory.navigateBack('/fail-sheets');
   }
 
   startEditing(entry: FailSheet): void {
     const current = this.currentEntry(entry);
+    const subsystemIds = current.subsystemIds?.length
+      ? current.subsystemIds
+      : current.subsystemId
+        ? [current.subsystemId]
+        : [];
     this.form.reset({
       title: current.title,
-      subsystemId: current.subsystemId ?? '',
-      otherArea: current.otherArea ?? '',
+      subsystemIds,
       context: current.context ?? '',
       observed: current.observed,
       expected: current.expected ?? '',
@@ -140,8 +169,7 @@ export class FailSheetDetailPageComponent {
     try {
       this.updatedEntry = await firstValueFrom(this.failSheetService.updateFailSheet(entry.id, {
         title: value.title.trim(),
-        subsystemId: value.subsystemId || undefined,
-        otherArea: value.otherArea.trim(),
+        subsystemIds: value.subsystemIds,
         context: value.context.trim(),
         observed: value.observed.trim(),
         expected: value.expected.trim(),

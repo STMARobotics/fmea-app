@@ -26,7 +26,7 @@ describe('FailSheetsPageComponent', () => {
               seasonId: 'season-1',
               title: 'Drive motor stopped',
               occurredAt: '2026-11-24T18:00:00.000Z',
-              subsystemName: 'Drivetrain',
+              subsystemNames: ['Drivetrain', 'Intake'],
               observed: 'Motor stopped during a turn.',
               impact: 'stopped',
               status: 'unresolved',
@@ -51,5 +51,8 @@ describe('FailSheetsPageComponent', () => {
     const card = fixture.nativeElement.querySelector('.fail-sheet-card-link') as HTMLAnchorElement;
     expect(card.getAttribute('href')).toBe('/fail-sheets/sheet-1');
     expect(card.getAttribute('aria-label')).toBe('View fail sheet: Drive motor stopped');
+    expect(fixture.nativeElement.querySelectorAll('.component')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('.component-tags')?.textContent).toContain('Drivetrain');
+    expect(fixture.nativeElement.querySelector('.component-tags')?.textContent).toContain('Intake');
   });
 });

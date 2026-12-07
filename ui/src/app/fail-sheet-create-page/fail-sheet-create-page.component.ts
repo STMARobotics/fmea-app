@@ -1,6 +1,8 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, firstValueFrom, map, Observable, of, startWith, switchMap, take } from 'rxjs';
 import { FailSheetImpact, FailSheetService, FailSheetStatus } from '../services/fail-sheet.service';
@@ -15,7 +17,7 @@ type SubsystemState =
   | { kind: 'error'; message: string };
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule, RouterLink],
+  imports: [AsyncPipe, MatFormFieldModule, MatSelectModule, ReactiveFormsModule, RouterLink],
   selector: 'app-fail-sheet-create-page',
   styleUrl: './fail-sheet-create-page.component.scss',
   templateUrl: './fail-sheet-create-page.component.html',
@@ -32,8 +34,7 @@ export class FailSheetCreatePageComponent {
   readonly form = this.formBuilder.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(160)]],
     occurredAt: [this.localDateTimeValue(), Validators.required],
-    subsystemId: [''],
-    otherArea: ['', Validators.maxLength(160)],
+    subsystemIds: this.formBuilder.nonNullable.control<string[]>([]),
     context: ['', Validators.maxLength(1000)],
     observed: ['', [Validators.required, Validators.maxLength(4000)]],
     expected: ['', Validators.maxLength(4000)],
@@ -69,6 +70,19 @@ export class FailSheetCreatePageComponent {
   submitting = false;
   submissionError = '';
 
+  toggleSubsystem(subsystemId: string, event: Event): void {
+    const checkbox = event.currentTarget;
+    if (!(checkbox instanceof HTMLInputElement)) {
+      throw new Error('Subsystem selection must be changed with a checkbox.');
+    }
+
+    const selectedIds = this.form.controls.subsystemIds.value;
+    const nextSelectedIds = checkbox.checked
+      ? [...new Set([...selectedIds, subsystemId])]
+      : selectedIds.filter(id => id !== subsystemId);
+    this.form.controls.subsystemIds.setValue(nextSelectedIds);
+  }
+
   async onSubmit(): Promise<void> {
     if (this.form.invalid || this.submitting) {
       this.form.markAllAsTouched();
@@ -95,8 +109,7 @@ export class FailSheetCreatePageComponent {
         seasonId,
         title: value.title.trim(),
         occurredAt: new Date(value.occurredAt).toISOString(),
-        subsystemId: value.subsystemId || undefined,
-        otherArea: value.otherArea.trim(),
+        subsystemIds: value.subsystemIds,
         context: value.context.trim(),
         observed: value.observed.trim(),
         expected: value.expected.trim(),

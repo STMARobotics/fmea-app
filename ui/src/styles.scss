@@ -1,7 +1,7 @@
 * {
   box-sizing: border-box;
   font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Figtree, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
 }
 
@@ -54,4 +54,209 @@ body {
 
 .fmea-confirmation-backdrop.cdk-overlay-backdrop {
   background: rgb(0 0 0 / 70%);
+}
+
+main.fail-sheet-create-page .subsystem-selector,
+main.fail-sheet-detail-page .subsystem-selector {
+  min-width: 0;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+main.fail-sheet-create-page .subsystem-selector legend,
+main.fail-sheet-detail-page .subsystem-selector legend {
+  padding: 0;
+  color: #dce1e6;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+main.fail-sheet-create-page .subsystem-options,
+main.fail-sheet-detail-page .subsystem-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px 10px;
+}
+
+main.fail-sheet-create-page .subsystem-option,
+main.fail-sheet-detail-page .subsystem-option {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 11px;
+  border: 1px solid #292d32;
+  border-radius: 9px;
+  background: #0b0c0e;
+  color: #dce1e6;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+main.fail-sheet-create-page .subsystem-option:hover,
+main.fail-sheet-detail-page .subsystem-option:hover {
+  border-color: #454c54;
+  background: #151719;
+}
+
+main.fail-sheet-create-page .subsystem-option.selected,
+main.fail-sheet-detail-page .subsystem-option.selected {
+  border-color: rgb(117 213 155 / 38%);
+  background: rgb(117 213 155 / 7%);
+  color: #b6e9cb;
+}
+
+main.fail-sheet-create-page .subsystem-option input,
+main.fail-sheet-detail-page .subsystem-option input {
+  appearance: none;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  place-content: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #4b535b;
+  border-radius: 4px;
+  background: #080a0c;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+main.fail-sheet-create-page .subsystem-option input::before,
+main.fail-sheet-detail-page .subsystem-option input::before {
+  width: 9px;
+  height: 5px;
+  transform: rotate(-45deg) scale(0);
+  border: solid #08130d;
+  border-width: 0 0 2px 2px;
+  content: "";
+  transition: transform 120ms ease-in-out;
+}
+
+main.fail-sheet-create-page .subsystem-option input:checked,
+main.fail-sheet-detail-page .subsystem-option input:checked {
+  border-color: #75d59b;
+  background: #75d59b;
+}
+
+main.fail-sheet-create-page .subsystem-option input:checked::before,
+main.fail-sheet-detail-page .subsystem-option input:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+main.fail-sheet-create-page .subsystem-option input:focus-visible,
+main.fail-sheet-detail-page .subsystem-option input:focus-visible {
+  outline: 2px solid #85bdff;
+  outline-offset: 2px;
+}
+
+main.fail-sheet-create-page mat-form-field.form-select-field,
+main.fail-sheet-detail-page mat-form-field.form-select-field {
+  align-self: start;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  --mat-form-field-container-text-size: 14px;
+  --mat-form-field-container-height: 46px;
+}
+
+main.fail-sheet-create-page .form-select-field .mat-mdc-form-field-infix,
+main.fail-sheet-detail-page .form-select-field .mat-mdc-form-field-infix {
+  min-height: 46px;
+  padding-block: 11px;
+}
+
+main.fail-sheet-create-page .form-select-field .mat-mdc-text-field-wrapper,
+main.fail-sheet-detail-page .form-select-field .mat-mdc-text-field-wrapper {
+  border-radius: 12px;
+  background: #0b0c0e;
+}
+
+main.fail-sheet-create-page .form-select-field .mdc-notched-outline,
+main.fail-sheet-detail-page .form-select-field .mdc-notched-outline {
+  border-radius: 12px;
+}
+
+main.fail-sheet-create-page .form-select-field .mdc-notched-outline__leading,
+main.fail-sheet-create-page .form-select-field .mdc-notched-outline__notch,
+main.fail-sheet-create-page .form-select-field .mdc-notched-outline__trailing,
+main.fail-sheet-detail-page .form-select-field .mdc-notched-outline__leading,
+main.fail-sheet-detail-page .form-select-field .mdc-notched-outline__notch,
+main.fail-sheet-detail-page .form-select-field .mdc-notched-outline__trailing {
+  border-color: #343940 !important;
+}
+
+main.fail-sheet-create-page .form-select-field .mdc-notched-outline__leading,
+main.fail-sheet-detail-page .form-select-field .mdc-notched-outline__leading {
+  flex: 0 0 12px;
+  border-top-left-radius: 12px !important;
+  border-bottom-left-radius: 12px !important;
+}
+
+main.fail-sheet-create-page .form-select-field .mdc-notched-outline__trailing,
+main.fail-sheet-detail-page .form-select-field .mdc-notched-outline__trailing {
+  border-top-right-radius: 12px !important;
+  border-bottom-right-radius: 12px !important;
+}
+
+main.fail-sheet-create-page .form-select-field .mdc-text-field--focused .mdc-notched-outline__leading,
+main.fail-sheet-create-page .form-select-field .mdc-text-field--focused .mdc-notched-outline__notch,
+main.fail-sheet-create-page .form-select-field .mdc-text-field--focused .mdc-notched-outline__trailing,
+main.fail-sheet-detail-page .form-select-field .mdc-text-field--focused .mdc-notched-outline__leading,
+main.fail-sheet-detail-page .form-select-field .mdc-text-field--focused .mdc-notched-outline__notch,
+main.fail-sheet-detail-page .form-select-field .mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: #75baff !important;
+}
+
+main.fail-sheet-create-page .form-select-field .mdc-floating-label,
+main.fail-sheet-detail-page .form-select-field .mdc-floating-label {
+  color: #8995a1 !important;
+}
+
+main.fail-sheet-create-page .form-select-field .mdc-text-field--focused .mdc-floating-label,
+main.fail-sheet-detail-page .form-select-field .mdc-text-field--focused .mdc-floating-label {
+  color: #75baff !important;
+}
+
+main.fail-sheet-create-page .form-select-field .mat-mdc-select-value,
+main.fail-sheet-detail-page .form-select-field .mat-mdc-select-value {
+  color: #eef3f8;
+}
+
+main.fail-sheet-create-page .form-select-field .mat-mdc-select-arrow,
+main.fail-sheet-detail-page .form-select-field .mat-mdc-select-arrow {
+  color: #8995a1;
+}
+
+main.fail-sheet-create-page .form-select-field .mat-mdc-form-field-error,
+main.fail-sheet-detail-page .form-select-field .mat-mdc-form-field-error {
+  color: #ffaaaa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.fail-sheet-create-page .subsystem-option,
+  main.fail-sheet-create-page .subsystem-option input,
+  main.fail-sheet-create-page .subsystem-option input::before,
+  main.fail-sheet-detail-page .subsystem-option,
+  main.fail-sheet-detail-page .subsystem-option input,
+  main.fail-sheet-detail-page .subsystem-option input::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  main.fail-sheet-create-page .subsystem-option input,
+  main.fail-sheet-detail-page .subsystem-option input {
+    appearance: auto;
+  }
 }

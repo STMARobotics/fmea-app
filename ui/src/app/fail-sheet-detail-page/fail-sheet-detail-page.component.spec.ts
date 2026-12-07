@@ -17,6 +17,8 @@ describe('FailSheetDetailPageComponent', () => {
     seasonId: 'season-1',
     title: 'Drive motor stopped',
     occurredAt: '2026-11-24T18:00:00.000Z',
+    subsystemIds: ['drive-1', 'intake-1'],
+    subsystemNames: ['Drivetrain', 'Intake'],
     subsystemId: 'drive-1',
     subsystemName: 'Drivetrain',
     context: 'Match 4',
@@ -60,6 +62,7 @@ describe('FailSheetDetailPageComponent', () => {
           useValue: {
             getSubsystemsForTeam: () => of([
               { id: 'drive-1', teamId: 'team-1', seasonId: 'season-1', name: 'Drivetrain' },
+              { id: 'intake-1', teamId: 'team-1', seasonId: 'season-1', name: 'Intake' },
             ]),
           },
         },
@@ -82,8 +85,14 @@ describe('FailSheetDetailPageComponent', () => {
 
   it('edits and saves the same fail sheet', async () => {
     component.startEditing(entry);
+    fixture.detectChanges();
+    const checkboxes = fixture.nativeElement.querySelectorAll(
+      '.subsystem-option input',
+    ) as NodeListOf<HTMLInputElement>;
+    expect(checkboxes).toHaveLength(2);
     component.form.patchValue({
       title: 'Drive motor repaired',
+      subsystemIds: ['drive-1', 'intake-1'],
       status: 'resolved',
       actionsTaken: 'Replaced the connector.',
     });
@@ -92,6 +101,7 @@ describe('FailSheetDetailPageComponent', () => {
 
     expect(updateFailSheet).toHaveBeenCalledWith('sheet-1', expect.objectContaining({
       title: 'Drive motor repaired',
+      subsystemIds: ['drive-1', 'intake-1'],
       status: 'resolved',
       actionsTaken: 'Replaced the connector.',
     }));

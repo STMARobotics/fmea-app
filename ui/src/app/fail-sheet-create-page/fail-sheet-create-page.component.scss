@@ -70,9 +70,8 @@ form {
   font-weight: 600;
 }
 
-.field input,
-.field textarea,
-.field select {
+.field input:not([type="checkbox"]),
+.field textarea {
   width: 100%;
   min-height: 46px;
   padding: 11px 13px;
@@ -90,10 +89,23 @@ form {
   resize: vertical;
 }
 
-.field input:focus,
-.field textarea:focus,
-.field select:focus {
+.subsystem-selector {
+  grid-column: 1 / -1;
+  min-width: 0;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field input:not([type="checkbox"]):focus,
+.field textarea:focus {
   border-color: #75baff;
+}
+
+.field input:not([type="checkbox"]):focus-visible,
+.field textarea:focus-visible {
+  box-shadow: 0 0 0 3px rgb(117 186 255 / 14%);
 }
 
 .required {
@@ -155,6 +167,7 @@ button:disabled {
   .fail-sheet-create-page {
     padding: 20px 18px 36px;
   }
+
 
   .field-grid {
     grid-template-columns: 1fr;

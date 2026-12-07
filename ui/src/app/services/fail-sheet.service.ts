@@ -12,6 +12,8 @@ export type FailSheet = {
   seasonId: string;
   title: string;
   occurredAt: string;
+  subsystemIds?: string[];
+  subsystemNames?: string[];
   subsystemId?: string;
   subsystemName?: string;
   otherArea?: string;
@@ -32,7 +34,7 @@ export type FailSheet = {
 
 export type CreateFailSheetRequest = Omit<
   FailSheet,
-  'id' | 'subsystemName' | 'reportedBy' | 'reportedByEmail' | 'createdAt' | 'lastUpdatedAt'
+  'id' | 'subsystemNames' | 'subsystemName' | 'reportedBy' | 'reportedByEmail' | 'createdAt' | 'lastUpdatedAt'
 >;
 
 export type UpdateFailSheetRequest = Omit<CreateFailSheetRequest, 'teamId' | 'seasonId' | 'occurredAt'>;

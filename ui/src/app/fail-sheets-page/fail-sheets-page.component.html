@@ -30,7 +30,11 @@
               [class.status-resolved]="entry.status === 'resolved'"
             >
               <div class="card-topline">
-                <span class="component">{{ entry.subsystemName || entry.otherArea || 'Component not identified' }}</span>
+                <div class="component-tags">
+                  @for (name of subsystemLabels(entry); track name) {
+                    <span class="component">{{ name }}</span>
+                  }
+                </div>
                 <time [attr.datetime]="entry.occurredAt">{{ entry.occurredAt | date:'medium' }}</time>
               </div>
 

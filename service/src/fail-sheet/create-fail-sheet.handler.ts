@@ -10,7 +10,9 @@ import {
   isCreateFailSheetRequest,
   jsonResponse,
   parseRequestBody,
+  requestedSubsystemIds,
   readFailSheet,
+  resolveSubsystemNames,
   type HttpEvent,
 } from './fail-sheet-utils.js';
 
@@ -33,7 +35,7 @@ export const handler = async (event: HttpEvent) => {
 
   const teamId = request.teamId.trim();
   const seasonId = request.seasonId.trim();
-  const subsystemId = request.subsystemId?.trim();
+  const subsystemIds = requestedSubsystemIds(request);
   const occurredAt = new Date(request.occurredAt).toISOString();
   const now = new Date().toISOString();
 
@@ -61,23 +63,9 @@ export const handler = async (event: HttpEvent) => {
       return jsonResponse(400, { message: 'The selected season does not belong to this team program.' });
     }
 
-    let subsystemName: string | undefined;
-    if (subsystemId) {
-      const subsystemResult = await dynamoDB.send(new GetItemCommand({
-        TableName: tableName,
-        Key: {
-          pk: { S: `TEAM#${teamId}` },
-          sk: { S: `SUBSYSTEM#${subsystemId}` },
-        },
-        ConsistentRead: true,
-      }));
-      if (!subsystemResult.Item || subsystemResult.Item.seasonId?.S !== seasonId) {
-        return jsonResponse(400, { message: 'Select a subsystem from the chosen team and season.' });
-      }
-      subsystemName = subsystemResult.Item.name?.S;
-      if (!subsystemName) {
-        throw new Error('DynamoDB returned a subsystem without a name.');
-      }
+    const subsystemNames = await resolveSubsystemNames(teamId, seasonId, subsystemIds);
+    if (!subsystemNames) {
+      return jsonResponse(400, { message: 'Select subsystems from the chosen team and season.' });
     }
 
     const id = createFailSheetId();
@@ -100,8 +88,10 @@ export const handler = async (event: HttpEvent) => {
       createdAt: { S: now },
       lastUpdatedAt: { S: now },
     };
-    if (subsystemId) item.subsystemId = { S: subsystemId };
-    if (subsystemName) item.subsystemName = { S: subsystemName };
+    if (subsystemIds.length) {
+      item.subsystemIds = { L: subsystemIds.map(id => ({ S: id })) };
+      item.subsystemNames = { L: subsystemNames.map(name => ({ S: name })) };
+    }
 
     const optionalFields = {
       otherArea: optionalText(request.otherArea),
